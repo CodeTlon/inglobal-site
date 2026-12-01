@@ -3,6 +3,34 @@
 Bitácora local de bugs con causa raíz no obvia (no typos) encontrados en desarrollo/mantenimiento.
 Se completa a medida que aparecen. Ver protocolo de sincronización con la fábrica en `maintenance.md`.
 
+## 2026-12-01 Imagen externa bloqueada por la CSP (QR de Agenda en TV)
+
+**Síntoma**
+En `/dashboard/agenda` la tarjeta "Agenda en TV" mostraba el texto alternativo en vez del QR.
+
+**Causa raíz**
+`AgendaTvQrLink` usaba `https://api.qrserver.com` como `src`, y `img-src` de la CSP (`next.config.mjs`) solo permite `self`, `data:`, `blob:`, el storage y unos pocos dominios.
+
+**Fix**
+Generar el QR en el cliente con `qrcode` (`toDataURL`), igual que `app/agenda-tv/pair/PairQr.tsx`.
+
+**Lección**
+Antes de usar un recurso de un dominio externo (imágenes, scripts, fetch), revisar la CSP. Si existe una librería local, preferirla a abrir la CSP.
+
+## 2026-12-01 Subida de fotos de la app rota con Expo 58 (repo inglobal-agenda-app)
+
+**Síntoma**
+"No se pudo subir la foto — Revisá tu conexión" en cualquier foto; en el servidor no había ningún archivo nuevo desde la migración ni errores en el log.
+
+**Causa raíz**
+Expo 58 reemplaza el `fetch` global por `expo/fetch`, cuyo `convertFormDataAsync` no acepta la parte estilo React Native `{ uri, name, type }` y tira `Unsupported FormDataPart implementation` antes de enviar.
+
+**Fix**
+`src/lib/media-upload.ts`: adjuntar `{ name, type, bytes: () => file.bytes() }` con `File` de expo-file-system.
+
+**Lección**
+Si una subida falla sin dejar rastro en el servidor, el error es del cliente; mirar qué `fetch` está activo (`EXPO_PUBLIC_USE_RN_FETCH`).
+
 ## 2026-07-04 site_settings con claves distintas entre seed/fallback y frontend
 
 **Síntoma**
