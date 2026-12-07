@@ -1,5 +1,7 @@
 # CURRENT_STATE — Grúas InGlobal
 
+**Actualizacion 2026-12-07 (v2.3.6):** el filtro de spam suma link en el nombre y mismo texto en todos los campos. Se borraron 24 consultas basura de prod (quedan 6: 4 reales y 2 pruebas de Mateo del 14/11); backup previo de la tabla en `codetlon-vps:~/backups-manuales/inglobal/contact_leads-antes-de-borrar-spam-20261207-153651.sql`.
+
 **Actualizacion 2026-12-07 (v2.3.5):** el formulario de contacto filtra spam (`lib/spam.ts`, llamado desde `app/actions/contact.ts`): campo trampa oculto, timer de 3 s, texto al azar tipo `JmtDgzaSvuHpkb` y gmail con puntos desparramados. Lo descartado responde éxito, no se guarda ni manda mail; queda `[contact] spam descartado: <motivo> <ip>` en los logs. Si vuelve a pasar spam, siguiente paso: Cloudflare Turnstile.
 
 **Actualizacion 2026-12-01 (v2.3.4):** el QR de "Agenda en TV" del panel ahora se genera en el navegador (la CSP bloqueaba `api.qrserver.com`). En la app movil, la subida de fotos (gruas, operarios, empresas) estaba rota desde la migracion a Coolify: Expo 58 usa `expo/fetch`, que rechaza la parte `{ uri }` de FormData antes de enviar; corregido y publicado por OTA (canal `production`, runtime 1.1.0). Sin verificar en un dispositivo real.
