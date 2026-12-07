@@ -1,5 +1,7 @@
 # CURRENT_STATE — Grúas InGlobal
 
+**Actualizacion 2026-12-07 (v2.3.5):** el formulario de contacto filtra spam (`lib/spam.ts`, llamado desde `app/actions/contact.ts`): campo trampa oculto, timer de 3 s, texto al azar tipo `JmtDgzaSvuHpkb` y gmail con puntos desparramados. Lo descartado responde éxito, no se guarda ni manda mail; queda `[contact] spam descartado: <motivo> <ip>` en los logs. Si vuelve a pasar spam, siguiente paso: Cloudflare Turnstile.
+
 **Actualizacion 2026-12-01 (v2.3.4):** el QR de "Agenda en TV" del panel ahora se genera en el navegador (la CSP bloqueaba `api.qrserver.com`). En la app movil, la subida de fotos (gruas, operarios, empresas) estaba rota desde la migracion a Coolify: Expo 58 usa `expo/fetch`, que rechaza la parte `{ uri }` de FormData antes de enviar; corregido y publicado por OTA (canal `production`, runtime 1.1.0). Sin verificar en un dispositivo real.
 
 **Actualizacion 2026-11-17 (v2.3.2):** Google Ads rechazo un anuncio por HTTP 503 (AdsBot movil). Causa: `https://gruasinglobal.com/` (apex) y la URL sslip.io dan 503 `no available server` de Traefik; `www` responde 200. Pendiente en Coolify (revisar a mano): dominio apex con redirect a www y revisar la URL final del anuncio. En codigo: `/api/health/live` como healthcheck del contenedor, timeouts y cortacircuito en `lib/db.ts`, migraciones sin bloquear el arranque. Rama `feature/dev1-fix-503-anuncios`. `next.config.mjs` redirige apex -> www (308). Descartado: cache de lecturas publicas (el cortacircuito ya cubre la caida de la base).
