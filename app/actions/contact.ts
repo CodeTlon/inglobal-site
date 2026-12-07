@@ -5,6 +5,7 @@ import { Resend } from 'resend'
 import { createRateLimiter } from '@/lib/rate-limit'
 import { db } from '@/lib/db'
 import { contactSchema } from '@/lib/validations/contact'
+import { motivoSpamDatos, motivoSpamForm } from '@/lib/spam'
 import { contactEmailHtml, contactEmailSubject, contactEmailText } from '@/lib/email/contact-template'
 
 // Sin esto el form es spameable sin límite — agota la cuota de envío de Resend
@@ -28,6 +29,13 @@ export async function sendContact(prevState: unknown, formData: FormData) {
     return { error: 'Demasiadas consultas. Esperá un minuto e intentá de nuevo.' }
   }
 
+  // Spam: se responde "éxito" para que el bot no se entere, pero no se guarda ni se manda mail.
+  const trampa = motivoSpamForm(formData)
+  if (trampa) {
+    console.warn('[contact] spam descartado:', trampa, ip)
+    return { success: true }
+  }
+
   const parsed = contactSchema.safeParse({
     name: formData.get('name'),
     empresa: formData.get('empresa'),
@@ -44,6 +52,11 @@ export async function sendContact(prevState: unknown, formData: FormData) {
   }
 
   const { name, empresa, email, phone, servicio, ubicacion, message } = parsed.data
+  const basura = motivoSpamDatos(parsed.data)
+  if (basura) {
+    console.warn('[contact] spam descartado:', basura, ip)
+    return { success: true }
+  }
   const servicioLabel = servicio ? (serviciosMap[servicio] ?? servicio) : null
 
   // 1) La consulta se guarda SIEMPRE en la base: si el envío del mail falla (clave, cuota,

@@ -1,8 +1,9 @@
 'use client'
-import { useActionState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { sendContact } from '@/app/actions/contact'
 import { Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
+import { FORM_MIN_MS, HONEYPOT_FIELD, TIMER_FIELD } from '@/lib/spam'
 
 // Fallback si por lo que sea no llegó la prop `services` (ej. el fallback de
 // Suspense en ContactFormWrapper, que renderiza antes de tener searchParams).
@@ -51,6 +52,13 @@ interface ContactFormProps {
 
 export default function ContactForm({ defaultService, services }: ContactFormProps) {
   const [state, action] = useActionState(sendContact, null)
+  // Anti-spam (ver lib/spam.ts): el campo `t` pasa a '1' recién a los 3 s de abierto el form.
+  // Un bot que lo llena y envía al instante, o que no ejecuta JS, queda descartado en el servidor.
+  const [listo, setListo] = useState(false)
+  useEffect(() => {
+    const id = setTimeout(() => setListo(true), FORM_MIN_MS)
+    return () => clearTimeout(id)
+  }, [])
 
   if (state?.success) {
     return (
@@ -70,7 +78,13 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
   }
 
   return (
-    <form action={action} className="space-y-6">
+    <form action={action} className="relative space-y-6">
+      <input type="hidden" name={TIMER_FIELD} value={listo ? '1' : '0'} />
+      {/* Honeypot: fuera de pantalla, las personas no lo ven ni llegan con Tab; los bots lo completan. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
+        <label htmlFor={HONEYPOT_FIELD}>No completar</label>
+        <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       {state?.error && (
         <div className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-lg p-4">
           <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
