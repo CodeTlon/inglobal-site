@@ -18,6 +18,7 @@ Al cerrar una sesión de mantenimiento (`/cerrar`), actualizar `.ai/context/` (y
 ## Historial de Cambios
 | Fecha | Rama | Cambio |
 |-------|------|--------|
+| 2026-12-07 | fix/contacto-antispam-2 | v2.3.6 — anti-spam: link en el nombre y texto repetido en todos los campos. 24 consultas basura borradas en prod (backup previo en `~/backups-manuales/inglobal/`). |
 | 2026-12-07 | fix/contacto-antispam | v2.3.5 — anti-spam del form de contacto (`lib/spam.ts`): honeypot, timer 3 s, texto al azar, gmail con puntos. Descarte silencioso. |
 | 2026-12-01 | fix/qr-agenda-tv | v2.3.4 — fix: QR de Agenda en TV bloqueado por la CSP (venía de api.qrserver.com); ahora se genera local con `qrcode`. |
 | 2026-11-17 | feature/dev1-fix-503-anuncios | v2.3.2 — fix: 503 en destino de anuncios; el apex sin www da 503 desde Traefik (se arregla en Coolify). `/api/health/live` como healthcheck, timeouts y cortacircuito en `lib/db.ts`. |
