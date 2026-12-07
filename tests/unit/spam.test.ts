@@ -58,3 +58,13 @@ test('gmail con puntos desparramados', () => {
   for (const ok of ['juan.perez@gmail.com', 'juan.carlos.perez@gmail.com', 'slinhoff@live.com', 'a.b.c.d@empresa.com.ar', 'cotizacionesinglobalsrl@gmail.com'])
     assert.equal(esGmailConPuntos(ok), false, ok)
 })
+
+test('bot que repite un link en todos los campos', () => {
+  const t = 'New message :https://www.gruasinglobal.com/contacto:'
+  assert.ok(motivoSpamDatos({ name: t, empresa: t, ubicacion: t, email: 'aliceagito04@gmail.com', message: t }))
+  assert.ok(motivoSpamDatos({ name: 'www.algo.com', message: 'Necesito una grúa de 50 t' }))
+  // Una persona que pega un link en el mensaje (no en el nombre) pasa.
+  assert.equal(motivoSpamDatos({ name: 'Juan Pérez', message: 'Miren la obra: https://maps.app.goo.gl/xyz' }), null)
+  // Nombre repetido solo en la empresa (persona que trabaja por su cuenta) pasa.
+  assert.equal(motivoSpamDatos({ name: 'Juan Pérez', empresa: 'Juan Pérez', message: 'Necesito una grúa de 50 t' }), null)
+})

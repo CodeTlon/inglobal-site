@@ -49,6 +49,10 @@ export function esGmailConPuntos(email: unknown): boolean {
 /** Chequeos sobre los datos ya validados. */
 export function motivoSpamDatos(d: { name: string; email?: string; empresa?: string; ubicacion?: string; message: string }): string | null {
   if (esGmailConPuntos(d.email)) return 'gmail con puntos desparramados'
+  // Otro bot: pone "New message :https://www.gruasinglobal.com/contacto:" en todos los campos.
+  if (/https?:\/\/|www\./i.test(d.name)) return 'link en el nombre'
+  const igual = (x?: string) => !!x && x.trim().toLowerCase() === d.name.trim().toLowerCase()
+  if (igual(d.message) && (igual(d.empresa) || igual(d.ubicacion))) return 'mismo texto en todos los campos'
   if (esTextoBasura(d.message)) return 'mensaje al azar'
   if (esTextoBasura(d.name) && (esTextoBasura(d.empresa) || esTextoBasura(d.ubicacion))) return 'nombre y empresa/ubicación al azar'
   return null
