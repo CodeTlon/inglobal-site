@@ -36,8 +36,19 @@ export function motivoSpamForm(formData: FormData): string | null {
   return null
 }
 
+/**
+ * Gmail ignora los puntos del usuario: `c.a.s.con.st.ru.cti.onllc.3@gmail.com` llega a `casconstructionllc3@`.
+ * Los bots los desparraman para esquivar filtros; una persona no escribe así su mail. 3+ puntos = spam.
+ */
+export function esGmailConPuntos(email: unknown): boolean {
+  if (typeof email !== 'string') return false
+  const m = /^([^@]+)@(gmail|googlemail)\.com$/i.exec(email.trim())
+  return !!m && (m[1].match(/\./g)?.length ?? 0) >= 3
+}
+
 /** Chequeos sobre los datos ya validados. */
-export function motivoSpamDatos(d: { name: string; empresa?: string; ubicacion?: string; message: string }): string | null {
+export function motivoSpamDatos(d: { name: string; email?: string; empresa?: string; ubicacion?: string; message: string }): string | null {
+  if (esGmailConPuntos(d.email)) return 'gmail con puntos desparramados'
   if (esTextoBasura(d.message)) return 'mensaje al azar'
   if (esTextoBasura(d.name) && (esTextoBasura(d.empresa) || esTextoBasura(d.ubicacion))) return 'nombre y empresa/ubicación al azar'
   return null

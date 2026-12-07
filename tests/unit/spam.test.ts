@@ -3,7 +3,7 @@
  */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { esTextoBasura, motivoSpamDatos, motivoSpamForm, HONEYPOT_FIELD, TIMER_FIELD } from '../../lib/spam'
+import { esGmailConPuntos, esTextoBasura, motivoSpamDatos, motivoSpamForm, HONEYPOT_FIELD, TIMER_FIELD } from '../../lib/spam'
 
 // Nombres y empresas tal cual llegaron en los mails del bot (log de Resend, dic-2026).
 const DEL_BOT = [
@@ -50,4 +50,11 @@ test('motivoSpamForm: honeypot lleno o timer sin cumplir', () => {
   assert.ok(motivoSpamForm(form({ [TIMER_FIELD]: '1', [HONEYPOT_FIELD]: 'http://spam' })))
   assert.ok(motivoSpamForm(form({ [TIMER_FIELD]: '0' })))
   assert.ok(motivoSpamForm(form({})))
+})
+
+test('gmail con puntos desparramados', () => {
+  assert.equal(esGmailConPuntos('c.a.s.con.st.ru.cti.onllc.3@gmail.com'), true)
+  assert.ok(motivoSpamDatos({ name: 'Juan Pérez', email: 'c.a.s.con.st.ru.cti.onllc.3@gmail.com', message: 'Necesito una grúa de 50 t' }))
+  for (const ok of ['juan.perez@gmail.com', 'juan.carlos.perez@gmail.com', 'slinhoff@live.com', 'a.b.c.d@empresa.com.ar', 'cotizacionesinglobalsrl@gmail.com'])
+    assert.equal(esGmailConPuntos(ok), false, ok)
 })
