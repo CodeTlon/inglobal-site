@@ -3,6 +3,20 @@
 Bitácora local de bugs con causa raíz no obvia (no typos) encontrados en desarrollo/mantenimiento.
 Se completa a medida que aparecen. Ver protocolo de sincronización con la fábrica en `maintenance.md`.
 
+## 2026-12-16 El píxel de Meta no mandaba eventos en Playwright (y los de prueba llegaban a Meta)
+
+**Síntoma**
+Con el consentimiento aceptado, `fbevents.js` y su config cargaban pero no salía ningún `www.facebook.com/tr`. Al arreglarlo, el `page.route` que debía cortar los eventos no los veía y llegaban al píxel real. Después, solo salía el primer PageView, no los de las navegaciones internas.
+
+**Causa raíz**
+Tres cosas: (1) fbevents descarta los eventos con user agent `HeadlessChrome`; (2) el service worker del sitio (`RegisterSW`) reenvía los pedidos y Playwright no los intercepta con `page.route`; (3) sin `fbq.allowDuplicatePageViews = true`, fbevents ignora los PageView siguientes en la misma carga (SPA).
+
+**Fix**
+En `tests/e2e/meta-pixel.spec.ts`: `test.use({ serviceWorkers: 'block', userAgent: <Chrome normal> })` y `page.route` con regex. En `components/MetaPixel.tsx`: `allowDuplicatePageViews` junto a `disablePushState` (el único que manda PageView es nuestro efecto, una vez por ruta).
+
+**Lección**
+Al testear un tracker de terceros, bloquear el service worker y comprobar que la interceptación funciona antes de usar el ID real.
+
 ## 2026-12-01 Imagen externa bloqueada por la CSP (QR de Agenda en TV)
 
 **Síntoma**

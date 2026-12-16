@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { MapPin, Phone, Mail, Clock } from 'lucide-react'
 import { getSiteSettings } from '@/lib/content'
 import { BASE_NAV_LINKS } from '@/lib/nav-links'
+import CookieSettingsButton from '@/components/CookieSettingsButton'
 
 const BASE_LEGAL_LINKS = [
   { href: '/aviso-legal', label: 'Aviso Legal', id: 'aviso_legal' },
@@ -188,6 +189,7 @@ export default async function Footer() {
                   </Link>
                 </li>
               ))}
+              <CookieSettingsButton className="text-xs text-slate-500 hover:text-slate-300 transition-colors" />
             </ul>
 
             <span className="hidden sm:inline-block w-px h-3 bg-slate-700" aria-hidden="true" />
