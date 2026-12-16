@@ -8,6 +8,7 @@ import RegisterSW from '@/components/RegisterSW'
 import OfflineBanner from '@/components/OfflineBanner'
 import GoogleAnalytics from '@/components/GoogleAnalytics'
 import CookieConsent from '@/components/CookieConsent'
+import MetaPixel from '@/components/MetaPixel'
 import BackToTop from '@/components/BackToTop'
 import StickyMobileCTA from '@/components/StickyMobileCTA'
 
@@ -74,6 +75,7 @@ export default async function RootLayout({
 }) {
   const navbarSettings = await getSiteSettings('navbar')
   const gaId = process.env.NEXT_PUBLIC_GA_ID
+  const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID
   return (
     <html lang="es" className={`${manrope.variable} ${inter.variable}`}>
       <head>
@@ -101,6 +103,7 @@ export default async function RootLayout({
       </head>
       <body className="antialiased">
         {gaId && <GoogleAnalytics gaId={gaId} />}
+        {pixelId && <MetaPixel pixelId={pixelId} />}
         <OfflineBanner />
         <RegisterSW />
         <ScrollReveal />

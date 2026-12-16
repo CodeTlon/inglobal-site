@@ -1,6 +1,6 @@
 # Grúas InGlobal — ver AGENTS.md
 
-Sitio institucional + dashboard CMS de Grúas InGlobal S.R.L., Next.js 16 + React 19 + Tailwind 4 con Postgres propio, desplegado en Coolify (`dev`/`test`). Producción (`main`) sigue en Vercel/Supabase hasta el corte, bloqueado por el acceso al dominio.
+Sitio institucional + dashboard CMS de Grúas InGlobal S.R.L., Next.js 16 + React 19 + Tailwind 4 con Postgres propio, desplegado en Coolify en los tres entornos. Producción (`main`) también corre en Coolify y `www.gruasinglobal.com` ya apunta ahí (verificado 2026-12-16); Vercel/Supabase no sirven tráfico.
 
 **Este archivo ya no es la fuente de verdad.** Todo el contexto real del proyecto (arquitectura, stack, modelo de datos, convenciones, decisiones, estado actual, issues conocidos, preguntas abiertas) vive en:
 
@@ -18,6 +18,7 @@ Al cerrar una sesión de mantenimiento (`/cerrar`), actualizar `.ai/context/` (y
 ## Historial de Cambios
 | Fecha | Rama | Cambio |
 |-------|------|--------|
+| 2026-12-16 | feature/meta-pixel | v2.4.0 — píxel de Meta (`NEXT_PUBLIC_META_PIXEL_ID`, build arg) con consentimiento, "Configurar cookies" en el footer, CSP y política de privacidad con GA y Meta. E2E `meta-pixel.spec.ts`. |
 | 2026-12-07 | fix/contacto-antispam-2 | v2.3.6 — anti-spam: link en el nombre y texto repetido en todos los campos. 24 consultas basura borradas en prod (backup previo en `~/backups-manuales/inglobal/`). |
 | 2026-12-07 | fix/contacto-antispam | v2.3.5 — anti-spam del form de contacto (`lib/spam.ts`): honeypot, timer 3 s, texto al azar, gmail con puntos. Descarte silencioso. |
 | 2026-12-01 | fix/qr-agenda-tv | v2.3.4 — fix: QR de Agenda en TV bloqueado por la CSP (venía de api.qrserver.com); ahora se genera local con `qrcode`. |
