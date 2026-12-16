@@ -51,6 +51,7 @@ Se niega a pisar una base con usuarios salvo `--reset`, e imprime `PARIDAD COMPL
 | `CRON_SECRET` | Lo comparten la app y el servicio `cron` del compose (lo genera Coolify). Ya no hay workflows de GitHub Actions. |
 | `NEXT_PUBLIC_SITE_URL` | URL pública del sitio para canonical, sitemap y Open Graph. **Build arg** (entra en el build). Vacío = `https://gruasinglobal.com`. |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics. **Build arg**. Vacío = sin analytics. |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Píxel de Meta (`components/MetaPixel.tsx`). **Build arg**. Vacío = sin píxel. Solo carga si se aceptan las cookies; nunca mide `/dashboard` ni `/agenda-tv`. |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `RESEND_FROM_NAME`, `COMPANY_EMAIL` | Formulario de contacto (mail a la empresa). |
 | `TRANSCODE_SERVICE_URL`, `TRANSCODE_API_KEY` | Opcionales: servicio **global** de compresión de video (`codetlon-cloud/templates/video-transcode`, una instancia para todos los proyectos). Server-to-server; sin ellos el video se guarda sin comprimir. |
 
