@@ -6,7 +6,7 @@ Producción ya corre en Coolify (`main`, deploy automático). Calendario v2.2.0 
 **Para Mateo (necesitan una persona o un dato externo):**
 - [ ] Mañana: mirar `~/backups/backup.log` en `codetlon-vps` (ssh de **Windows**/PowerShell) y confirmar una corrida nueva de `inglobal` en `b2:backups-codetlon/prod/inglobal/`.
 - [ ] `RESEND_API_KEY` y `RESEND_FROM_EMAIL` de producción (hoy el formulario de contacto usa `onboarding@resend.dev`) y verificar `gruasinglobal.com` en Resend.
-- [ ] Corte del dominio `gruasinglobal.com` a Coolify (bloqueado por el acceso al DNS). Al cortar, rehacer el build móvil (la URL va fija en el binario).
+- [x] Corte del dominio `gruasinglobal.com` a Coolify: `www` ya resuelve a `51.91.253.54` y la app (perfil EAS `production`) apunta a `https://www.gruasinglobal.com` (verificado 2026-12-16).
 - [ ] Build nuevo de la app móvil (`eas.json`, perfil `production`) y subirlo a TestFlight / Play.
 - [ ] Probar el calendario semanal nuevo (`/dashboard/agenda/calendario`) en una tele real con control remoto.
 - [ ] Probar push de la app en un dispositivo real (build nativo).
@@ -26,7 +26,7 @@ Producción ya corre en Coolify (`main`, deploy automático). Calendario v2.2.0 
 - **Producción corre en Coolify**: `https://inglobal.51.91.253.54.sslip.io` (recurso `p3wqid5ntkim0uw6h4ctd06e`, rama `main`, deploy automático). Datos de Supabase prod del 20/10 cargados y verificados (paridad completa: tablas, hashes, 30 archivos sha256). `main` = `test` = `dev` (`70bf75e`). **Vercel quedó roto a propósito** (el push a `main` lo redesplegó con el código nuevo, sin Supabase); ya no es referencia.
 - **Pedidos de Bruno hechos** (sitio + app): (1) varias grúas por servicio — tabla `eventos_gruas`, migración `0004` (aplicada en prod: 12/12 eventos con backfill); (2) empresa primero y grúa(s) debajo. Ver `DOMAIN.md`.
 - **`test` quedó con datos ficticios** (seed `ZZ-PRUEBA` + un solo admin con contraseña aleatoria). No hay datos reales ahí.
-- **App**: `dev` = `test` = `main` (`0f04fb5`). `eas.json`: perfil `production` -> `https://inglobal.51.91.253.54.sslip.io`, `preview` -> test. **Falta sacar el build nuevo y subirlo a TestFlight / Play** (la URL va fija en el binario: al pasar a `gruasinglobal.com` hay que rehacerlo).
+- **App**: `dev` = `test` = `main` (`0f04fb5`). `eas.json`: perfil `production` -> `https://www.gruasinglobal.com` (antes sslip.io; actualizado 2026-12-16), `preview` -> test.
 - **Backup diario a B2 de prod: hecho (2026-10-23).** Cron `35 3 * * *` en `codetlon-vps` (`PROJECT=inglobal`, `FILES_MODE=volume`, credenciales en `/etc/backup/inglobal.env`), destino `b2:backups-codetlon/prod/inglobal/{postgres,files}/`. Primera corrida manual OK y `restore-test.sh` restauró 21 tablas desde B2 el 2026-10-23. Falta confirmar la primera corrida del cron (`~/backups/backup.log`) y repetir la restauración cada trimestre. Los respaldos puntuales de `/home/ubuntu` (`prod-db-pre-0004`, `test-db-pre-reset`) se borraron.
 - Pendiente de este bloque: verificar `gruasinglobal.com` en Resend, DNS, apagar Supabase tras 1–2 semanas, quitar `eventos_agenda.grua_id` solo cuando no queden apps viejas.
 - Gotcha de proceso: **todo push a `main` despliega prod en Coolify solo**, y la migración corre al arrancar. Respaldar la base antes de mergear una migración nueva.

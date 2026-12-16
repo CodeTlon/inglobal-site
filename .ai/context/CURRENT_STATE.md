@@ -26,7 +26,7 @@
 - **`main` está en v2.2.0** (calendario semanal para tele). `dev` y `test` tienen el mismo código; `dev` suma solo docs.
 - **Backup diario de prod a B2**: cron en `codetlon-vps`; restauración de prueba hecha el 2026-10-23, repetir cada trimestre.
 - **CI** (`ci.yml`): corre lint, `tsc`, `test:unit`, build, audit y E2E en push/PR a `dev`, `test` y `main`. Verde en `dev` y `main` al 2026-10-23.
-- **Dominio `gruasinglobal.com`**: `www` ya resuelve al servidor de Coolify (`51.91.253.54`) y sirve este código (verificado 2026-12-16). El apex y la URL sslip.io daban 503 de Traefik (ver v2.3.2). Falta rehacer el build de la app móvil con la URL final (va fija en el binario).
+- **Dominio `gruasinglobal.com`**: `www` ya resuelve al servidor de Coolify (`51.91.253.54`) y sirve este código (verificado 2026-12-16). Todo apunta ahí: el perfil EAS `production` de la app usa `https://www.gruasinglobal.com` (commit `451d1a8` de `inglobal-agenda-app`). La URL sslip.io de prod ya no se usa (da 503 de Traefik, igual que el apex; ver v2.3.2).
 - **Resend de producción**: sin `RESEND_API_KEY`/`RESEND_FROM_EMAIL` propios; el formulario de contacto usa `onboarding@resend.dev`.
 - **Video**: el microservicio local `services/video-transcode/` no existe más; se usa el servicio global (`codetlon-cloud/templates/video-transcode`) con soft-fail si no responde.
 - **App móvil `inglobal-agenda-app`** (repo aparte): perfil EAS `production` apunta a prod en Coolify; falta sacar el build nuevo y subirlo a TestFlight / Play.
