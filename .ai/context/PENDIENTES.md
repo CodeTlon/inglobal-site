@@ -9,7 +9,7 @@ Producción ya corre en Coolify (`main`, deploy automático). Calendario v2.2.0 
 - [x] Corte del dominio `gruasinglobal.com` a Coolify: `www` ya resuelve a `51.91.253.54` y la app (perfil EAS `production`) apunta a `https://www.gruasinglobal.com` (verificado 2026-12-16).
 - [x] App móvil en App Store: 1.1.2 publicada y funcionando (verificado 2026-12-16).
 - [ ] App móvil en Google Play: terminar la prueba cerrada (12 testers, 14 días) y pasar a producción. Ver `inglobal-agenda-app/docs/tienda/play-store.md`.
-- [ ] Pasar v2.4.0 (píxel de Meta) a `main`: antes cargar `NEXT_PUBLIC_META_PIXEL_ID` en el recurso de prod de Coolify.
+- [x] v2.4.0 (píxel de Meta) en `main` (2026-12-16), con `NEXT_PUBLIC_META_PIXEL_ID` cargada en Coolify prod. Falta confirmar los eventos en el Events Manager de Meta.
 - [ ] Probar el calendario semanal nuevo (`/dashboard/agenda/calendario`) en una tele real con control remoto.
 - [ ] Probar push de la app en un dispositivo real (build nativo).
 - [ ] Decidir con el dueño la política de `hora_fin` (18:00 vs 23:59) y reclasificar a mano las empresas particulares (la 032 las dejó todas como `frecuente`).

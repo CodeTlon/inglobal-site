@@ -23,7 +23,7 @@
 
 ## Estado vigente (actualizado 2026-12-16)
 - **Producción corre en Coolify** (`main`, deploy automático): `https://www.gruasinglobal.com` (la URL sslip.io ya no se usa), base Postgres propia, archivos en volumen servido por `/media`. Vercel y Supabase ya no sirven tráfico (Vercel quedó roto a propósito); Supabase sigue vivo solo como respaldo 1-2 semanas antes de apagarlo. Todo push a `main` despliega prod y la migración corre al arrancar: respaldar la base antes de mergear una migración.
-- **`main` está en v2.3.6** (anti-spam, en producción). `dev` y `test` están en **v2.4.0** (píxel de Meta, sin pasar a `main`): para publicarlo, cargar primero `NEXT_PUBLIC_META_PIXEL_ID` como build variable en el recurso de prod de Coolify y recién después mergear a `main` (el push despliega solo).
+- **`main`, `test` y `dev` están en v2.4.0** (píxel de Meta, tag `v2.4.0`, 2026-12-16). `NEXT_PUBLIC_META_PIXEL_ID` está cargada como build variable en el recurso de prod de Coolify.
 - **Backup diario de prod a B2**: cron en `codetlon-vps`; restauración de prueba hecha el 2026-10-23, repetir cada trimestre.
 - **CI** (`ci.yml`): corre lint, `tsc`, `test:unit`, build, audit y E2E en push/PR a `dev`, `test` y `main`. Verde en `dev` y `main` al 2026-10-23.
 - **Dominio `gruasinglobal.com`**: `www` ya resuelve al servidor de Coolify (`51.91.253.54`) y sirve este código (verificado 2026-12-16). Todo apunta ahí: el perfil EAS `production` de la app usa `https://www.gruasinglobal.com` (commit `451d1a8` de `inglobal-agenda-app`). La URL sslip.io de prod ya no se usa (da 503 de Traefik, igual que el apex; ver v2.3.2).
