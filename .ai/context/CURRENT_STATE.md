@@ -21,15 +21,15 @@
 **Actualizacion 2026-10-16:** la rama `feature/dev2-estandar-2026` (integrada en `dev` y `test`) lleva el proyecto al estandar de versiones de la flota: Next 16.4.2, React 19.3.1, Tailwind 4.3.3, TypeScript 6.0.3, ESLint 10.13.0, `proxy.ts`. Verificado: `tsc`, lint (0 errores), 8 tests unitarios, build, imagen Docker Alpine, `npm audit --omit=dev` en 0. **Sin verificar:** E2E (los corre el CI), despliegue de `test` con esta version. Produccion (`main`) sigue en Vercel + Supabase; el corte espera el acceso al dominio.
 
 
-## Estado vigente (2026-10-23)
-- **Producción corre en Coolify** (`main`, deploy automático): `https://inglobal.51.91.253.54.sslip.io`, base Postgres propia, archivos en volumen servido por `/media`. Vercel y Supabase ya no sirven tráfico (Vercel quedó roto a propósito); Supabase sigue vivo solo como respaldo 1-2 semanas antes de apagarlo. Todo push a `main` despliega prod y la migración corre al arrancar: respaldar la base antes de mergear una migración.
-- **`main` está en v2.2.0** (calendario semanal para tele). `dev` y `test` tienen el mismo código; `dev` suma solo docs.
+## Estado vigente (actualizado 2026-12-16)
+- **Producción corre en Coolify** (`main`, deploy automático): `https://www.gruasinglobal.com` (la URL sslip.io ya no se usa), base Postgres propia, archivos en volumen servido por `/media`. Vercel y Supabase ya no sirven tráfico (Vercel quedó roto a propósito); Supabase sigue vivo solo como respaldo 1-2 semanas antes de apagarlo. Todo push a `main` despliega prod y la migración corre al arrancar: respaldar la base antes de mergear una migración.
+- **`main`, `test` y `dev` están en v2.4.0** (píxel de Meta, tag `v2.4.0`, 2026-12-16). `NEXT_PUBLIC_META_PIXEL_ID` está cargada como build variable en el recurso de prod de Coolify.
 - **Backup diario de prod a B2**: cron en `codetlon-vps`; restauración de prueba hecha el 2026-10-23, repetir cada trimestre.
 - **CI** (`ci.yml`): corre lint, `tsc`, `test:unit`, build, audit y E2E en push/PR a `dev`, `test` y `main`. Verde en `dev` y `main` al 2026-10-23.
 - **Dominio `gruasinglobal.com`**: `www` ya resuelve al servidor de Coolify (`51.91.253.54`) y sirve este código (verificado 2026-12-16). Todo apunta ahí: el perfil EAS `production` de la app usa `https://www.gruasinglobal.com` (commit `451d1a8` de `inglobal-agenda-app`). La URL sslip.io de prod ya no se usa (da 503 de Traefik, igual que el apex; ver v2.3.2).
 - **Resend de producción**: sin `RESEND_API_KEY`/`RESEND_FROM_EMAIL` propios; el formulario de contacto usa `onboarding@resend.dev`.
 - **Video**: el microservicio local `services/video-transcode/` no existe más; se usa el servicio global (`codetlon-cloud/templates/video-transcode`) con soft-fail si no responde.
-- **App móvil `inglobal-agenda-app`** (repo aparte): perfil EAS `production` apunta a prod en Coolify; falta sacar el build nuevo y subirlo a TestFlight / Play.
+- **App móvil `inglobal-agenda-app`** (repo aparte): **publicada en App Store** (InGlobal Agenda **1.1.2**, primera salida 2026-11-23, versión actual del 2026-12-16) y funcionando contra `https://www.gruasinglobal.com`. Android: sigue en prueba cerrada de Google Play (la ficha pública no existe todavía).
 - Lo que falta, con responsable: `PENDIENTES.md`.
 
 ## Prioridades conocidas (no bloqueantes)
