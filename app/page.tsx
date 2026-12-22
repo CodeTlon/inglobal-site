@@ -373,17 +373,25 @@ export default async function HomePage() {
                 style={{ minHeight: i === 0 ? undefined : '200px' }}
                 data-animate="scale"
               >
-                <Picture
-                  src={item.src}
-                  alt={item.alt}
-                  fill
-                  sizes={
-                    i === 0
-                      ? '(max-width: 768px) 100vw, 50vw'
-                      : '(max-width: 768px) 100vw, 25vw'
-                  }
-                  className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
-                />
+                {/* Las fotos subidas desde el panel son URLs del almacenamiento: Picture solo sirve las
+                    variantes pre-generadas de /images/opt/ y las mostraba rotas. */}
+                {item.src.startsWith('http') || item.src.startsWith('/media/') ? (
+                  <Image
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes={i === 0 ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 100vw, 25vw'}
+                    className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                  />
+                ) : (
+                  <Picture
+                    src={item.src}
+                    alt={item.alt}
+                    fill
+                    sizes={i === 0 ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 100vw, 25vw'}
+                    className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
+                  />
+                )}
                 <div className="absolute bottom-0 left-0 p-5 bg-linear-to-t from-black/70 to-transparent w-full text-white">
                   <p className="text-xs uppercase tracking-widest font-bold opacity-70 mb-1">
                     {item.label}
