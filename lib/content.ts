@@ -5,6 +5,7 @@
  * Siempre con fallback a datos estáticos si la base falla o no está configurada.
  */
 
+import { cache } from 'react'
 import { db } from '@/lib/db'
 import {
   FALLBACK_SITE_SETTINGS,
@@ -145,9 +146,13 @@ type SiteSettingsKey =
  * Devuelve el valor de una clave de site_settings, siempre como objeto
  * (un array crudo en DB, ej. seed viejo de `stats`, se normaliza a `{ items: [...] }`).
  * Fallback al valor hardcodeado si la base no responde.
+ * Con `cache()` de React: una sola consulta por clave y por pedido (el layout, el footer y la página piden
+ * varias veces las mismas, p. ej. `contacto_header`). No mutar el objeto devuelto: es compartido.
  */
+export const getSiteSettings = cache(leerSiteSettings)
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getSiteSettings(key: SiteSettingsKey): Promise<any> {
+async function leerSiteSettings(key: SiteSettingsKey): Promise<any> {
   if (isPlaceholder()) return FALLBACK_SITE_SETTINGS[key] ?? {}
 
   try {
