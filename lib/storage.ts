@@ -116,6 +116,46 @@ export async function removeMediaUrls(urls: (string | null | undefined)[]): Prom
   await removeMedia(paths)
 }
 
+/** URLs del almacenamiento dentro de un valor: campo suelto, HTML del editor o JSON de site_settings. */
+function urlsDeMedia(v: unknown, out = new Set<string>()): Set<string> {
+  if (typeof v === 'string') {
+    for (const m of v.matchAll(/https?:\/\/[^\s"'<>()]+/g)) {
+      const url = m[0].split('#')[0].split('?')[0]
+      if (extractStoragePath(url)) out.add(url)
+    }
+  } else if (Array.isArray(v)) {
+    for (const x of v) urlsDeMedia(x, out)
+  } else if (v && typeof v === 'object') {
+    for (const x of Object.values(v)) urlsDeMedia(x, out)
+  }
+  return out
+}
+
+/**
+ * Archivos que el guardado dejó sin uso: estaban en los campos de `antes` que se actualizaron (las claves de
+ * `despues`) y ya no aparecen en ningún lado de `despues`. Una clave que no se manda no cuenta como borrada.
+ */
+export function mediaReemplazada(antes: Record<string, unknown> | null | undefined, despues: Record<string, unknown>): string[] {
+  if (!antes) return []
+  const siguen = urlsDeMedia(despues)
+  const viejas = new Set<string>()
+  for (const k of Object.keys(despues)) urlsDeMedia(antes[k], viejas)
+  return [...viejas].filter((u) => !siguen.has(u))
+}
+
+/**
+ * Borra los archivos reemplazados o quitados. Llamarlo SOLO después de que el guardado salió bien: antes, el
+ * panel borraba la foto vieja al subir la nueva o al tocar "Quitar", y si el guardado fallaba (o no se
+ * guardaba) la ficha quedaba apuntando a un archivo que ya no existía. Nunca lanza.
+ */
+export async function borrarMediaReemplazada(antes: Record<string, unknown> | null | undefined, despues: Record<string, unknown>) {
+  try {
+    await removeMediaUrls(mediaReemplazada(antes, despues))
+  } catch (e) {
+    console.error('[storage] no se pudo borrar un archivo reemplazado:', e instanceof Error ? e.message : e)
+  }
+}
+
 /**
  * Deja el almacenamiento listo al arrancar: crea el directorio (disco) o el bucket con lectura
  * pública de objetos (S3). Idempotente; el compose no necesita un contenedor de inicialización.
