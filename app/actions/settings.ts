@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import sharp from 'sharp'
 import { getSessionUser, getServerDb } from '@/lib/session'
 import { friendlyError } from '@/lib/friendly-error'
-import { extractStoragePath, putMedia, removeMedia } from '@/lib/storage'
+import { borrarMediaReemplazada, putMedia } from '@/lib/storage'
 import { transcodeWithService } from '@/lib/transcode-client'
 import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, MAX_DOC_BYTES } from '@/lib/upload-limits'
 
@@ -78,11 +78,13 @@ export async function updateSiteSettings(
       value[field] = parseFieldValue(raw)
     }
 
+    const { data: antes } = await db.from('site_settings').select('value').eq('key', key).maybeSingle()
     const { error } = await db
       .from('site_settings')
       .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' })
 
     if (error) return { error: friendlyError(error, 'No se pudo guardar. Intentá de nuevo.') }
+    await borrarMediaReemplazada(antes?.value as Record<string, unknown> | undefined, value)
 
     const paths = SETTING_PATHS[key] ?? ['/']
     for (const p of paths) revalidatePath(p)
@@ -105,7 +107,7 @@ export async function updateSiteSettings(
  *   de build — nunca rompe el upload por faltar el binario).
  * - SVG / GIF / PDF: se suben tal cual (sin optimización).
  *
- * formData: { file: File, folder: string, oldUrl?: string }
+ * formData: { file: File, folder: string }
  */
 export async function uploadMediaAction(
   formData: FormData,
@@ -126,14 +128,8 @@ export async function uploadMediaAction(
 
     const folder = String(formData.get('folder') ?? 'uploads')
 
-    // Borrar archivo anterior si viene URL del mismo bucket
-    const oldUrl = String(formData.get('oldUrl') ?? '')
-    if (oldUrl) {
-      const oldPath = extractStoragePath(oldUrl)
-      if (oldPath) {
-        await removeMedia([oldPath])
-      }
-    }
+    // El archivo anterior NO se borra acá: se borra al guardar el formulario (borrarMediaReemplazada en cada
+    // acción de guardado). Si se borraba al subir, un guardado fallido dejaba la ficha con la foto rota.
 
     const original = Buffer.from(await file.arrayBuffer())
 
@@ -187,15 +183,3 @@ export async function uploadMediaAction(
   }
 }
 
-/** Borra un archivo del bucket `media` a partir de su URL pública (botón "Quitar" en el dashboard). */
-export async function deleteMediaAction(url: string): Promise<{ error?: string }> {
-  try {
-    await requireUser()
-    const path = extractStoragePath(url)
-    if (!path) return {}
-    await removeMedia([path])
-    return {}
-  } catch (e) {
-    return { error: friendlyError(e, 'No se pudo eliminar el archivo.') }
-  }
-}

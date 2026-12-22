@@ -72,6 +72,19 @@ test('formulario tiene todos los campos obligatorios', async ({ page }) => {
   await expect(page.getByRole('button', { name: /enviar/i })).toBeVisible()
 })
 
+test('formulario: un error del servidor no borra lo escrito', async ({ page }) => {
+  // IP de prueba propia (TEST-NET-3) para no chocar con el rate limit del formulario.
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 250) + 1}` })
+  await page.goto('/contacto')
+  // "persona@localhost" pasa la validación del navegador pero no la del servidor (zod pide dominio con punto).
+  const valores = { '#name': 'Persona Prueba', '#empresa': 'Empresa Prueba', '#email': 'persona@localhost', '#phone': '3510001122', '#contacto-ubicacion': 'Córdoba', '#message': 'Mensaje de prueba E2E, no responder.' }
+  for (const [sel, v] of Object.entries(valores)) await page.fill(sel, v)
+  await page.waitForTimeout(3300) // timer anti-spam
+  await page.getByRole('button', { name: 'Enviar Consulta' }).click()
+  await expect(page.getByText('Email inválido')).toBeVisible()
+  for (const [sel, v] of Object.entries(valores)) await expect(page.locator(sel)).toHaveValue(v)
+})
+
 // ─── RESPONSIVE — MOBILE (375px) ─────────────────────────────────────────────
 
 test('responsive mobile (375px) — home carga', async ({ page }) => {
@@ -193,4 +206,56 @@ test('redirect /contacto.php → /contacto', async ({ page }) => {
   const response = await page.goto('/contacto.php')
   expect(page.url()).toContain('/contacto')
   expect(response?.status()).toBeLessThan(400)
+})
+
+test('sitemap: cada ficha listada existe (sin clientes sin página)', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  expect(xml).toContain('/servicios</loc>')
+  const fichas = [...xml.matchAll(/<loc>[^<]*?(\/(?:montajes|clientes)\/[^<]+)<\/loc>/g)].map((m) => m[1])
+  expect(fichas.length).toBeGreaterThan(0)
+  for (const ruta of fichas) expect((await request.get(ruta)).status(), ruta).toBe(200)
+})
+
+test('un montaje despublicado da 404 aunque tenga ficha de respaldo', async ({ request }) => {
+  // db/seed-local.sql: 'traslado-vagon-historico' está despublicado y también existe en lib/constants.ts.
+  expect((await request.get('/montajes/traslado-vagon-historico')).status()).toBe(404)
+  expect((await request.get('/montajes/zz-prueba-izaje-tanque')).status()).toBe(200)
+})
+
+test('service worker: solo atiende pedidos del propio sitio', async ({ page, context }) => {
+  // Imagen de otro dominio respondida acá (sin red); lo que importa es si pasó por el service worker.
+  await context.route('https://i.ytimg.com/**', (route) => route.fulfill({ status: 200, contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64') }))
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  const respuestas: { url: string; sw: boolean }[] = []
+  page.on('response', (r) => respuestas.push({ url: r.url(), sw: r.fromServiceWorker() }))
+  await page.evaluate(() => new Promise<void>((ok) => {
+    const img = new Image()
+    img.onload = img.onerror = () => ok()
+    img.src = 'https://i.ytimg.com/vi/prueba/hqdefault.jpg'
+  }))
+  await page.evaluate(() => fetch('/robots.txt').then((r) => r.text()))
+  await expect.poll(() => respuestas.filter((r) => r.url.endsWith('/robots.txt')).length).toBeGreaterThan(0)
+  expect(respuestas.find((r) => r.url.includes('i.ytimg.com'))?.sw).toBe(false)
+  expect(respuestas.find((r) => r.url.endsWith('/robots.txt'))?.sw).toBe(true)
+})
+
+test('cada página tiene un solo <main> (sin anidar)', async ({ page }) => {
+  for (const ruta of ['/', '/servicios', '/montajes', '/clientes', '/galeria', '/quienes-somos', '/contacto', '/dashboard/login']) {
+    await page.goto(ruta)
+    await expect(page.locator('main'), ruta).toHaveCount(1)
+  }
+})
+
+test('contacto: sin ids repetidos (cada label apunta a su campo)', async ({ page }) => {
+  await page.goto('/contacto')
+  const repetidos = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id)
+    return ids.filter((id, i) => ids.indexOf(id) !== i)
+  })
+  expect(repetidos).toEqual([])
 })

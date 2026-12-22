@@ -13,15 +13,30 @@ export async function register() {
   const { migrate } = await import('drizzle-orm/node-postgres/migrator')
   const { drizzle } = await import('drizzle-orm/node-postgres')
   const { db } = await import('@/lib/db')
+  const { esErrorDeConexion, marcarMigraciones } = await import('@/lib/estado-migraciones')
 
-  // Si la base no responde al arrancar NO se frena el servidor: el sitio degrada a datos de fallback
-  // y las migraciones se reintentan en el próximo arranque (antes, un fallo dejaba al contenedor sin escuchar).
-  try {
-    await migrate(drizzle({ client: db.pool() }), { migrationsFolder: path.join(process.cwd(), 'drizzle') })
-    console.log('[migrate] migraciones al día')
-  } catch (e) {
-    console.error('[migrate] no se pudieron aplicar las migraciones:', e instanceof Error ? e.message : e)
+  // Si la BASE no responde NO se frena el servidor: el sitio degrada a datos de respaldo y la migración se
+  // reintenta cada 30 s (antes, un fallo dejaba al contenedor sin escuchar). Si la base responde y la
+  // MIGRACIÓN falla, /api/health/live da 503: el contenedor queda unhealthy y el deploy en rojo.
+  const aplicar = async (): Promise<void> => {
+    marcarMigraciones({ estado: 'pendiente' })
+    try {
+      await migrate(drizzle({ client: db.pool() }), { migrationsFolder: path.join(process.cwd(), 'drizzle') })
+      marcarMigraciones({ estado: 'ok' })
+      console.log('[migrate] migraciones al día')
+    } catch (e) {
+      const detalle = e instanceof Error ? e.message : String(e)
+      if (esErrorDeConexion(e)) {
+        marcarMigraciones({ estado: 'error_base', detalle })
+        console.error('[migrate] la base no responde, reintento en 30 s:', detalle)
+        setTimeout(() => void aplicar(), 30_000).unref()
+      } else {
+        marcarMigraciones({ estado: 'error_sql', detalle })
+        console.error('[migrate] FALLÓ una migración (el contenedor queda unhealthy):', detalle)
+      }
+    }
   }
+  await aplicar()
 }
 
 async function prepararBucket() {

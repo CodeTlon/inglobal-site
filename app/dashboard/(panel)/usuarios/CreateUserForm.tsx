@@ -48,7 +48,7 @@ export default function CreateUserForm() {
         </div>
         <div>
           <label htmlFor="password" className={fieldLabel}>Contraseña</label>
-          <PasswordInput id="password" name="password" required minLength={6} placeholder="mín. 6 caracteres" className={fieldInput} />
+          <PasswordInput id="password" name="password" required minLength={10} placeholder="mín. 10 caracteres" className={fieldInput} />
         </div>
       </div>
 

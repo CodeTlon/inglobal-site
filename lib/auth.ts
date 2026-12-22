@@ -33,7 +33,7 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
-    minPasswordLength: 6,
+    minPasswordLength: 10, // mismo mínimo que changePassword (app/actions/auth.ts)
     password: {
       hash: hashPassword,
       verify: ({ hash, password }) => verifyPassword(password, hash),

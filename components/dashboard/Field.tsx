@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Trash2, Plus, Upload, Loader2, Image as ImageIcon, Video as VideoIcon, FileText } from 'lucide-react'
-import { uploadMediaAction, deleteMediaAction } from '@/app/actions/settings'
+import { uploadMediaAction } from '@/app/actions/settings'
 import { resizeImageFile } from '@/lib/client-image-resize'
 import { uploadDirectToStorage, uploadVideoWithTranscode } from '@/lib/client-upload'
 import { MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, MAX_DOC_BYTES } from '@/lib/upload-limits'
@@ -186,7 +186,7 @@ export function SelectField({
 // Calca el patrón de gc2/src/components/dashboard/Field.tsx:
 // - hidden input with `name` carries the URL to the parent form
 // - file input auto-uploads on pick via uploadMediaAction (shows busy state)
-// - sends oldUrl to let the backend delete the previous file
+// - el archivo anterior lo borra el servidor recién cuando el formulario se guarda bien (borrarMediaReemplazada)
 // - text input allows manual URL entry
 
 export function ImageUpload({
@@ -304,7 +304,6 @@ export function ImageUpload({
     const fd = new FormData()
     fd.append('file', file)
     fd.append('folder', folder)
-    if (previousUrl) fd.append('oldUrl', previousUrl)
     let res: { url?: string; error?: string }
     try {
       res = await uploadMediaAction(fd)
@@ -432,7 +431,6 @@ export function ImageUpload({
               <button
                 type="button"
                 onClick={() => {
-                  deleteMediaAction(url)
                   setUrl('')
                   setCommittedUrl('')
                 }}
@@ -565,7 +563,6 @@ export function VideoUpload({
     if (res.url) {
       setUrl(res.url)
       setCommittedUrl(res.url)
-      if (previousUrl) deleteMediaAction(previousUrl)
     }
     e.target.value = ''
   }
@@ -639,7 +636,6 @@ export function VideoUpload({
               <button
                 type="button"
                 onClick={() => {
-                  deleteMediaAction(url)
                   setUrl('')
                   setCommittedUrl('')
                 }}
@@ -690,7 +686,6 @@ export function FileUpload({
       e.target.value = ''
       return
     }
-    const previousUrl = url
     setBusy(true)
     setErr(null)
     // Subida directa al bucket (ver comentario en VideoUpload.onPick) — un PDF
@@ -711,7 +706,6 @@ export function FileUpload({
     }
     if (res.url) {
       setUrl(res.url)
-      if (previousUrl) deleteMediaAction(previousUrl)
     }
     e.target.value = ''
   }
@@ -756,7 +750,6 @@ export function FileUpload({
           <button
             type="button"
             onClick={() => {
-              deleteMediaAction(url)
               setUrl('')
             }}
             className="text-xs text-zinc-400 hover:text-zinc-700 transition-colors"

@@ -166,7 +166,8 @@ export async function getEventosAgenda(
   }
   if (gruaId) {
     // M2M vía eventos_gruas: una grúa secundaria también cuenta en su historial/ocupación.
-    const { data: relsGrua } = await client.from('eventos_gruas').select('evento_id').eq('grua_id', gruaId)
+    const { data: relsGrua, error: errGrua } = await client.from('eventos_gruas').select('evento_id').eq('grua_id', gruaId)
+    if (errGrua && throwOnError) throw new Error(errGrua.message)
     const eventoIdsGrua = (relsGrua ?? []).map((r) => r.evento_id)
     if (eventoIdsGrua.length === 0) return []
     query = query.in('id', eventoIdsGrua)
@@ -175,7 +176,8 @@ export async function getEventosAgenda(
   if (operarioId) {
     // M2M vía eventos_operarios, no una columna de eventos_agenda — hay que
     // resolver primero qué eventos tienen a este operario.
-    const { data: rels } = await client.from('eventos_operarios').select('evento_id').eq('operario_id', operarioId)
+    const { data: rels, error: errOperario } = await client.from('eventos_operarios').select('evento_id').eq('operario_id', operarioId)
+    if (errOperario && throwOnError) throw new Error(errOperario.message)
     const eventoIds = (rels ?? []).map((r) => r.evento_id)
     if (eventoIds.length === 0) return []
     query = query.in('id', eventoIds)

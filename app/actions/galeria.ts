@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { getSessionUser, getServerDb } from '@/lib/session'
 import { friendlyError } from '@/lib/friendly-error'
 import { galeriaSchema } from '@/lib/validations/galeria'
-import { removeMediaUrls } from '@/lib/storage'
+import { borrarMediaReemplazada, removeMediaUrls } from '@/lib/storage'
 import { nextFreeOrder } from '@/lib/ordering'
 
 export type GaleriaState = { success?: boolean; error?: string } | undefined
@@ -82,12 +82,12 @@ export async function updateGaleriaItem(
 
     const display_order = await nextFreeOrder(db, 'galeria', 'display_order', parsed.data.display_order, { excludeId: id })
 
-    const { error } = await db
-      .from('galeria')
-      .update({ ...parsed.data, display_order, updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const { data: antes } = await db.from('galeria').select('*').eq('id', id).maybeSingle()
+    const cambios = { ...parsed.data, display_order, updated_at: new Date().toISOString() }
+    const { error } = await db.from('galeria').update(cambios).eq('id', id)
 
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(antes, cambios)
 
     revalidateGaleria()
   } catch (e) {

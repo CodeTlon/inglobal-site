@@ -23,7 +23,7 @@ export default async function MontajesPage({ searchParams }: { searchParams: Sea
   const s = await getSiteSettings('montajes_header')
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <MetaEvento evento="ViewCategory" params={{ content_category: 'montajes' }} />
       {/* Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
@@ -84,6 +84,6 @@ export default async function MontajesPage({ searchParams }: { searchParams: Sea
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }
