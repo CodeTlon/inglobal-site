@@ -72,6 +72,19 @@ test('formulario tiene todos los campos obligatorios', async ({ page }) => {
   await expect(page.getByRole('button', { name: /enviar/i })).toBeVisible()
 })
 
+test('formulario: un error del servidor no borra lo escrito', async ({ page }) => {
+  // IP de prueba propia (TEST-NET-3) para no chocar con el rate limit del formulario.
+  await page.setExtraHTTPHeaders({ 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 250) + 1}` })
+  await page.goto('/contacto')
+  // "persona@localhost" pasa la validación del navegador pero no la del servidor (zod pide dominio con punto).
+  const valores = { '#name': 'Persona Prueba', '#empresa': 'Empresa Prueba', '#email': 'persona@localhost', '#phone': '3510001122', '#ubicacion': 'Córdoba', '#message': 'Mensaje de prueba E2E, no responder.' }
+  for (const [sel, v] of Object.entries(valores)) await page.fill(sel, v)
+  await page.waitForTimeout(3300) // timer anti-spam
+  await page.getByRole('button', { name: 'Enviar Consulta' }).click()
+  await expect(page.getByText('Email inválido')).toBeVisible()
+  for (const [sel, v] of Object.entries(valores)) await expect(page.locator(sel)).toHaveValue(v)
+})
+
 // ─── RESPONSIVE — MOBILE (375px) ─────────────────────────────────────────────
 
 test('responsive mobile (375px) — home carga', async ({ page }) => {

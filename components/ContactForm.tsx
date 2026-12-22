@@ -1,6 +1,5 @@
 'use client'
-import { useActionState, useEffect, useRef, useState } from 'react'
-import { useFormStatus } from 'react-dom'
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from 'react'
 import { sendContact } from '@/app/actions/contact'
 import { Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { FORM_MIN_MS, HONEYPOT_FIELD, TIMER_FIELD } from '@/lib/spam'
@@ -19,8 +18,7 @@ const FALLBACK_SERVICES = [
   { slug: 'montajes', title: 'Montajes Industriales' },
 ]
 
-function SubmitButton() {
-  const { pending } = useFormStatus()
+function SubmitButton({ pending }: { pending: boolean }) {
   return (
     <button
       type="submit"
@@ -53,16 +51,20 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ defaultService, services }: ContactFormProps) {
-  const [state, dispatch] = useActionState(sendContact, null)
+  const [state, dispatch, pending] = useActionState(sendContact, null)
   // Lead de Meta: el event_id se genera en cada envío y viaja en un campo oculto, así el servidor
   // (API de conversiones) y el navegador (píxel) mandan el mismo y Meta lo cuenta una vez.
   const eventIdRef = useRef<string | null>(null)
   const leadEnviadoRef = useRef(false)
-  function action(formData: FormData) {
+  // onSubmit + startTransition en vez de `action={...}`: con `action`, React 19 vacía el formulario al
+  // terminar aunque el servidor devuelva un error, y la persona perdía todo lo escrito.
+  function enviar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    const formData = new FormData(e.currentTarget)
     eventIdRef.current = nuevoEventId()
     formData.set(META_EVENT_ID_FIELD, eventIdRef.current)
     formData.set(META_OK_FIELD, pixelPermitido() ? '1' : '0')
-    dispatch(formData)
+    startTransition(() => dispatch(formData))
   }
   useEffect(() => {
     // Solo una consulta real (`registrada`): el spam descartado responde éxito sin registrada.
@@ -96,7 +98,8 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
   }
 
   return (
-    <form action={action} className="relative space-y-6">
+    // method="post": si alguien envía antes de que cargue el JS, los datos no terminan en la URL.
+    <form method="post" onSubmit={enviar} className="relative space-y-6">
       <input type="hidden" name={TIMER_FIELD} value={listo ? '1' : '0'} />
       {/* Honeypot: fuera de pantalla, las personas no lo ven ni llegan con Tab; los bots lo completan. */}
       <div aria-hidden="true" className="absolute -left-[9999px] top-0 h-px w-px overflow-hidden">
@@ -217,7 +220,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
         />
       </div>
 
-      <SubmitButton />
+      <SubmitButton pending={pending} />
     </form>
   )
 }
