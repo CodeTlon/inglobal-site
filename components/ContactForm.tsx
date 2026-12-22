@@ -1,9 +1,11 @@
 'use client'
-import { useActionState, useEffect, useState } from 'react'
+import { useActionState, useEffect, useRef, useState } from 'react'
 import { useFormStatus } from 'react-dom'
 import { sendContact } from '@/app/actions/contact'
 import { Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { FORM_MIN_MS, HONEYPOT_FIELD, TIMER_FIELD } from '@/lib/spam'
+import { pixelPermitido } from '@/lib/consent'
+import { enviarEventoMeta, META_EVENT_ID_FIELD, META_OK_FIELD, nuevoEventId } from '@/lib/meta-eventos'
 
 // Fallback si por lo que sea no llegó la prop `services` (ej. el fallback de
 // Suspense en ContactFormWrapper, que renderiza antes de tener searchParams).
@@ -51,7 +53,23 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({ defaultService, services }: ContactFormProps) {
-  const [state, action] = useActionState(sendContact, null)
+  const [state, dispatch] = useActionState(sendContact, null)
+  // Lead de Meta: el event_id se genera en cada envío y viaja en un campo oculto, así el servidor
+  // (API de conversiones) y el navegador (píxel) mandan el mismo y Meta lo cuenta una vez.
+  const eventIdRef = useRef<string | null>(null)
+  const leadEnviadoRef = useRef(false)
+  function action(formData: FormData) {
+    eventIdRef.current = nuevoEventId()
+    formData.set(META_EVENT_ID_FIELD, eventIdRef.current)
+    formData.set(META_OK_FIELD, pixelPermitido() ? '1' : '0')
+    dispatch(formData)
+  }
+  useEffect(() => {
+    // Solo una consulta real (`registrada`): el spam descartado responde éxito sin registrada.
+    if (!state?.registrada || leadEnviadoRef.current || !eventIdRef.current) return
+    leadEnviadoRef.current = true
+    enviarEventoMeta('Lead', undefined, eventIdRef.current)
+  }, [state])
   // Anti-spam (ver lib/spam.ts): el campo `t` pasa a '1' recién a los 3 s de abierto el form.
   // Un bot que lo llena y envía al instante, o que no ejecuta JS, queda descartado en el servidor.
   const [listo, setListo] = useState(false)

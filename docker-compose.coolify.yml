@@ -7,6 +7,7 @@
 #                  NEXT_PUBLIC_SITE_URL, NEXT_PUBLIC_GA_ID, NEXT_PUBLIC_META_PIXEL_ID   (entran en el build)
 #                  BACKUP_PATH (solo para el perfil `migracion`: ruta absoluta del backup de prod)
 #                  TRANSCODE_SERVICE_URL, TRANSCODE_API_KEY  (servicio global de video)
+#                  META_CAPI_TOKEN, META_CAPI_TEST_CODE  (API de conversiones de Meta; de ejecución, NO build)
 # La contraseña de Postgres y el CRON_SECRET los genera Coolify (variables mágicas SERVICE_PASSWORD_*).
 # El dominio se asigna en la pestaña del recurso: `app` (puerto 3000). Los archivos subidos viven en el
 # volumen `storage` y los sirve la propia app en /media (igual que gc2-entrenamiento): sin MinIO.
@@ -43,6 +44,9 @@ services:
       # Servicio global de compresión de video (opcional; sin él se guarda el video original).
       TRANSCODE_SERVICE_URL: '${TRANSCODE_SERVICE_URL:-}'
       TRANSCODE_API_KEY: '${TRANSCODE_API_KEY:-}'
+      # API de conversiones de Meta (opcional; sin token queda apagada). TEST_CODE solo mientras se prueba.
+      META_CAPI_TOKEN: '${META_CAPI_TOKEN:-}'
+      META_CAPI_TEST_CODE: '${META_CAPI_TEST_CODE:-}'
     volumes:
       - storage:/data/storage
     healthcheck:
