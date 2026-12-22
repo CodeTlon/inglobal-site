@@ -80,7 +80,7 @@ export default async function TrabajoDetailPage({ params }: Props) {
     : null
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <MetaEvento evento="ViewContent" params={{ content_name: trabajo.title, content_category: 'trabajos' }} />
       {/* Hero */}
       {heroImage ? (
@@ -194,6 +194,6 @@ export default async function TrabajoDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

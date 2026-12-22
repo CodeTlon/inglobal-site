@@ -37,7 +37,7 @@ export default async function GaleriaPage({ searchParams }: { searchParams: Sear
   const s = await getSiteSettings('galeria_header')
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       {/* Page Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
         <div className="container-igb">
@@ -141,6 +141,6 @@ export default async function GaleriaPage({ searchParams }: { searchParams: Sear
 
         </div>
       </section>
-    </main>
+    </div>
   )
 }

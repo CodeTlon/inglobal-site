@@ -42,7 +42,7 @@ export default async function ContactoPage() {
   const instagram = (s.instagram as string) || 'https://www.instagram.com/gruasinglobal'
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       {/* Page Header */}
       <section className="relative overflow-hidden pt-40 pb-0 lg:pb-20 lg:min-h-[32rem] lg:flex lg:items-center bg-zinc-50 border-b border-zinc-100">
         <div className="container-igb relative z-10 w-full">
@@ -236,6 +236,6 @@ export default async function ContactoPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

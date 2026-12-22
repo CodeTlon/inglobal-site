@@ -243,3 +243,10 @@ test('service worker: solo atiende pedidos del propio sitio', async ({ page, con
   expect(respuestas.find((r) => r.url.includes('i.ytimg.com'))?.sw).toBe(false)
   expect(respuestas.find((r) => r.url.endsWith('/robots.txt'))?.sw).toBe(true)
 })
+
+test('cada página tiene un solo <main> (sin anidar)', async ({ page }) => {
+  for (const ruta of ['/', '/servicios', '/montajes', '/clientes', '/galeria', '/quienes-somos', '/contacto', '/dashboard/login']) {
+    await page.goto(ruta)
+    await expect(page.locator('main'), ruta).toHaveCount(1)
+  }
+})
