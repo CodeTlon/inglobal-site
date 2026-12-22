@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { hoyArgentina } from '@/lib/agenda-view'
 
 const MIN_DURACION_MIN = 15
 const TELEFONO_REGEX = /^[\d\s()+-]+$/
@@ -13,18 +14,6 @@ export const TRANSICIONES_VALIDAS: Record<EstadoEvento, EstadoEvento[]> = {
   en_curso:   ['finalizado', 'cancelado'],
   finalizado: [],
   cancelado:  [],
-}
-
-// Fecha local en formato YYYY-MM-DD. OJO: toISOString() pasa a UTC — con
-// Argentina en UTC-3 eso corre "hoy" un día para adelante entre las 21:00 y
-// las 23:59 locales, y esa hora es justo cuando más se cargan servicios
-// nocturnos. Antes de este fix, crear un evento de "hoy" fallaba con "La
-// fecha no puede ser anterior a hoy" durante esa ventana.
-function fechaLocal(d: Date): string {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
 }
 
 // Formatos que Postgres acepta sin error: sin esto, una fecha u hora mal escrita llegaba
@@ -91,7 +80,9 @@ export const crearEventoSchema = eventoBase.superRefine((data, ctx) => {
   if (data.estado !== 'reserva' && data.estado !== 'programado') {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['estado'], message: 'Un evento nuevo solo puede ser reserva o programado' })
   }
-  const hoy = fechaLocal(new Date())
+  // "Hoy" de Córdoba, no del servidor: el contenedor corre en UTC y entre las 21:00 y las 23:59 locales
+  // ya sería mañana, así que se rechazaba cargar un servicio para el mismo día.
+  const hoy = hoyArgentina()
   if (data.fecha < hoy) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['fecha'], message: 'La fecha no puede ser anterior a hoy' })
   }

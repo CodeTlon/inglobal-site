@@ -2,6 +2,10 @@ import type { MetadataRoute } from 'next'
 import { getMontajes, getClientes, getTrabajos } from '@/lib/content'
 import { SITE_URL as BASE_URL } from '@/lib/site'
 
+// Por pedido, no en el build: el contenedor se construye sin base y el sitemap quedaba con los datos de
+// respaldo (sin trabajos, con fichas que no existen) hasta el próximo deploy.
+export const dynamic = 'force-dynamic'
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '', '/servicios', '/montajes', '/galeria', '/clientes', '/quienes-somos', '/contacto',
@@ -19,7 +23,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'monthly',
     priority: 0.6,
   }))
-  const clienteRoutes: MetadataRoute.Sitemap = clientes.map((c) => ({
+  // Solo clientes con página propia (tiene_blog): los demás dan 404 en /clientes/[slug].
+  const conPagina = clientes.filter((c) => c.tiene_blog)
+  const clienteRoutes: MetadataRoute.Sitemap = conPagina.map((c) => ({
     url: `${BASE_URL}/clientes/${c.slug}`,
     lastModified: c.updated_at ? new Date(c.updated_at) : undefined,
     changeFrequency: 'monthly',
@@ -32,17 +38,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // generateStaticParams de esta misma ruta en build, no es costo nuevo. Si el catálogo
   // de clientes/trabajos crece mucho, reevaluar (ej. cachear getTrabajos por cliente).
   const trabajoRoutesNested = await Promise.all(
-    clientes
-      .filter((c) => c.tiene_blog)
-      .map(async (c) => {
-        const trabajos = await getTrabajos(c.id)
-        return trabajos.map((t) => ({
-          url: `${BASE_URL}/clientes/${c.slug}/${t.slug}`,
-          lastModified: t.updated_at ? new Date(t.updated_at) : undefined,
-          changeFrequency: 'monthly' as const,
-          priority: 0.5,
-        }))
-      })
+    conPagina.map(async (c) => {
+      const trabajos = await getTrabajos(c.id)
+      return trabajos.map((t) => ({
+        url: `${BASE_URL}/clientes/${c.slug}/${t.slug}`,
+        lastModified: t.updated_at ? new Date(t.updated_at) : undefined,
+        changeFrequency: 'monthly' as const,
+        priority: 0.5,
+      }))
+    }),
   )
   const trabajoRoutes: MetadataRoute.Sitemap = trabajoRoutesNested.flat()
 

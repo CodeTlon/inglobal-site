@@ -6,7 +6,7 @@ import slugify from 'slugify'
 import { getSessionUser, getServerDb } from '@/lib/session'
 import { friendlyError } from '@/lib/friendly-error'
 import { clienteSchema } from '@/lib/validations/cliente'
-import { removeMediaUrls } from '@/lib/storage'
+import { borrarMediaReemplazada, removeMediaUrls } from '@/lib/storage'
 import { nextFreeOrder } from '@/lib/ordering'
 import { uniqueSlug } from '@/lib/clientes-business'
 
@@ -97,19 +97,18 @@ export async function updateCliente(
       return { error: parsed.error.issues[0]?.message ?? 'Datos inválidos.' }
     }
 
-    const { data: existing } = await db.from('clientes').select('slug, name').eq('id', id).single()
+    const { data: existing } = await db.from('clientes').select('*').eq('id', id).maybeSingle()
     let slug = existing?.slug
     if (existing && existing.name !== parsed.data.name) {
       slug = await uniqueSlug(db, slugify(parsed.data.name, { lower: true, strict: true }), id)
     }
     const work_rank = await nextFreeOrder(db, 'clientes', 'work_rank', parsed.data.work_rank, { excludeId: id })
 
-    const { error } = await db
-      .from('clientes')
-      .update({ ...parsed.data, slug, work_rank, updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const cambios = { ...parsed.data, slug, work_rank, updated_at: new Date().toISOString() }
+    const { error } = await db.from('clientes').update(cambios).eq('id', id)
 
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(existing, cambios)
 
     revalidateClientes()
   } catch (e) {

@@ -22,7 +22,7 @@ export default function InlineSavedBanner({ trigger }: { trigger: { success?: bo
     return () => clearTimeout(t)
   }, [trigger])
 
-  // El contenido del panel scrollea dentro de <main>, no en window — el form
+  // El contenido del panel scrollea dentro de su contenedor (overflow-y-auto), no en window — el form
   // pudo quedar scrolleado hasta el botón "Guardar", lejos de este banner.
   useEffect(() => {
     if (show) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })

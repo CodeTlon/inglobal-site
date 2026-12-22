@@ -7,7 +7,7 @@ import { getSessionUser, getServerDb } from '@/lib/session'
 import type { Db } from '@/lib/db'
 import { friendlyError } from '@/lib/friendly-error'
 import { montajeSchema } from '@/lib/validations/montaje'
-import { removeMediaUrls } from '@/lib/storage'
+import { borrarMediaReemplazada, removeMediaUrls } from '@/lib/storage'
 import { nextFreeOrder } from '@/lib/ordering'
 
 export type MontajeState = { success?: boolean; error?: string } | undefined
@@ -128,19 +128,18 @@ export async function updateMontaje(
 
     const { tags, title, ...rest } = parsed.data
 
-    const { data: existing } = await db.from('montajes').select('slug, title').eq('id', id).single()
+    const { data: existing } = await db.from('montajes').select('*').eq('id', id).maybeSingle()
     let slug = existing?.slug
     if (existing && existing.title !== title) {
       slug = await uniqueSlug(db, slugify(title, { lower: true, strict: true }), id)
     }
     rest.display_order = await nextFreeOrder(db, 'montajes', 'display_order', rest.display_order, { excludeId: id })
 
-    const { error } = await db
-      .from('montajes')
-      .update({ title, slug, ...rest, tags: parseTags(tags), updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const cambios = { title, slug, ...rest, tags: parseTags(tags), updated_at: new Date().toISOString() }
+    const { error } = await db.from('montajes').update(cambios).eq('id', id)
 
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(existing, cambios)
 
     revalidateMontajes()
   } catch (e) {

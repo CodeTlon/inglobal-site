@@ -7,7 +7,7 @@ import { getSessionUser, getServerDb } from '@/lib/session'
 import { friendlyError } from '@/lib/friendly-error'
 import { servicioSchema } from '@/lib/validations/servicio'
 import { nextFreeOrder } from '@/lib/ordering'
-import { removeMediaUrls } from '@/lib/storage'
+import { borrarMediaReemplazada, removeMediaUrls } from '@/lib/storage'
 import { uniqueSlug, titleExists, parseSpecs } from '@/lib/servicios-business'
 
 export type ServicioState = { success?: boolean; error?: string } | undefined
@@ -114,12 +114,12 @@ export async function updateServicio(
 
     rest.display_order = await nextFreeOrder(db, 'servicios', 'display_order', rest.display_order, { excludeId: id })
 
-    const { error } = await db
-      .from('servicios')
-      .update({ ...rest, specs: parseSpecs(specs), updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const { data: antes } = await db.from('servicios').select('*').eq('id', id).maybeSingle()
+    const cambios = { ...rest, specs: parseSpecs(specs), updated_at: new Date().toISOString() }
+    const { error } = await db.from('servicios').update(cambios).eq('id', id)
 
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(antes, cambios)
 
     revalidateServicios()
   } catch (e) {

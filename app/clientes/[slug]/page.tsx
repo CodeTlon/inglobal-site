@@ -52,7 +52,7 @@ export default async function ClienteDetailPage({ params, searchParams }: Props)
   const historia = (cliente.content || '').split('\n\n').filter(Boolean)
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       {/* Page Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
         <div className="container-igb">
@@ -150,6 +150,6 @@ export default async function ClienteDetailPage({ params, searchParams }: Props)
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

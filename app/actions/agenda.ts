@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { getSessionUser, getServerDb } from '@/lib/session'
 import { getEventoAgendaById } from '@/lib/agenda'
 import { friendlyError } from '@/lib/friendly-error'
+import { borrarMediaReemplazada } from '@/lib/storage'
 import {
   eventoAgendaSchema,
   crearEventoSchema,
@@ -347,8 +348,10 @@ export async function updateGrua(prevState: unknown, formData: FormData): Promis
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Datos inválidos.' }
     const duplicado = await gruaDuplicada(db, parsed.data.nombre, parsed.data.patente, id)
     if (duplicado) return { error: duplicado }
+    const { data: antes } = await db.from('gruas').select('*').eq('id', id).maybeSingle()
     const { error } = await db.from('gruas').update(parsed.data).eq('id', id)
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(antes, parsed.data)
     revalidateCatalogos()
     return { success: true }
   } catch (e) {
@@ -399,8 +402,11 @@ export async function updateEmpresaAgenda(prevState: unknown, formData: FormData
     if (duplicada) return { error: duplicada }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { tipo, ...resto } = parsed.data
-    const { error } = await db.from('empresas_agenda').update(formData.has('tipo') ? parsed.data : resto).eq('id', id)
+    const cambios = formData.has('tipo') ? parsed.data : resto
+    const { data: antes } = await db.from('empresas_agenda').select('*').eq('id', id).maybeSingle()
+    const { error } = await db.from('empresas_agenda').update(cambios).eq('id', id)
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(antes, cambios)
     revalidateCatalogos()
     return { success: true }
   } catch (e) {
@@ -449,8 +455,11 @@ export async function updateOperario(prevState: unknown, formData: FormData): Pr
     if (duplicado) return { error: duplicado }
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { roles, ...resto } = parsed.data
-    const { error } = await db.from('operarios').update(formData.has('roles__presente') ? parsed.data : resto).eq('id', id)
+    const cambios = formData.has('roles__presente') ? parsed.data : resto
+    const { data: antes } = await db.from('operarios').select('*').eq('id', id).maybeSingle()
+    const { error } = await db.from('operarios').update(cambios).eq('id', id)
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(antes, cambios)
     revalidateCatalogos()
     return { success: true }
   } catch (e) {

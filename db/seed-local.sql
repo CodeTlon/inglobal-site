@@ -18,9 +18,22 @@ insert into public.gruas (id, nombre, patente, capacidad_toneladas, tipo, activo
   ('00000000-0000-4000-8000-000000000009', 'ZZ-PRUEBA Grúa inactiva', 'ZZ009AA',  25, 'Grúa',      false);
 
 -- Clientes de la web pública (para /clientes y el E2E de logos). Logos que ya están en public/images/logos.
-insert into public.clientes (id, slug, name, logo, bio, featured, work_rank, published) values
-  ('00000000-0000-4000-8004-000000000001', 'zz-prueba-habika', 'ZZ-PRUEBA Habika', '/images/logos/HABIKA-logo.png', 'Cliente ficticio de desarrollo.', true, 1, true),
-  ('00000000-0000-4000-8004-000000000002', 'zz-prueba-tecsma', 'ZZ-PRUEBA Tecsma', '/images/logos/TECSMA-logo.png', 'Cliente ficticio de desarrollo.', true, 2, true)
+-- Habika tiene página propia (tiene_blog) con un trabajo publicado: lo usan el sitemap y el E2E de Meta.
+insert into public.clientes (id, slug, name, logo, bio, featured, work_rank, published, tiene_blog) values
+  ('00000000-0000-4000-8004-000000000001', 'zz-prueba-habika', 'ZZ-PRUEBA Habika', '/images/logos/HABIKA-logo.png', 'Cliente ficticio de desarrollo.', true, 1, true, true),
+  ('00000000-0000-4000-8004-000000000002', 'zz-prueba-tecsma', 'ZZ-PRUEBA Tecsma', '/images/logos/TECSMA-logo.png', 'Cliente ficticio de desarrollo.', true, 2, true, false)
+on conflict (slug) do nothing;
+
+insert into public.trabajos (id, cliente_id, slug, title, excerpt, content, cover_image, published) values
+  ('00000000-0000-4000-8006-000000000001', '00000000-0000-4000-8004-000000000001', 'zz-prueba-montaje-galpon', 'ZZ-PRUEBA Montaje de galpón', 'Trabajo ficticio de desarrollo.', '<p>Trabajo ficticio de desarrollo.</p>', 'igb-3', true)
+on conflict do nothing;
+
+-- Montajes de la web pública. El despublicado usa a propósito el slug de un montaje de respaldo
+-- (lib/constants.ts): tiene que dar 404, el respaldo solo aplica si falla la base.
+insert into public.montajes (id, slug, title, excerpt, content, cover_image, tags, display_order, published) values
+  ('00000000-0000-4000-8005-000000000001', 'zz-prueba-izaje-tanque', 'ZZ-PRUEBA Izaje de tanque', 'Montaje ficticio de desarrollo.', '<p>Montaje ficticio de desarrollo.</p>', 'igb-3', '{Izaje}', 1, true),
+  ('00000000-0000-4000-8005-000000000002', 'zz-prueba-estructura', 'ZZ-PRUEBA Estructura metálica', 'Montaje ficticio de desarrollo.', '<p>Montaje ficticio de desarrollo.</p>', 'igb-4', '{Montaje}', 2, true),
+  ('00000000-0000-4000-8005-000000000003', 'traslado-vagon-historico', 'ZZ-PRUEBA Montaje despublicado', 'No tiene que verse.', '<p>No tiene que verse.</p>', 'igb-5', '{}', 3, false)
 on conflict (slug) do nothing;
 
 insert into public.empresas_agenda (id, nombre, contacto, telefono, notas, tipo, activo) values

@@ -31,7 +31,7 @@ export async function createAdminUser(
     const password = String(formData.get('password') ?? '')
 
     if (!email || !password) return { error: 'Completá todos los campos.' }
-    if (password.length < 6) return { error: 'La contraseña debe tener al menos 6 caracteres.' }
+    if (password.length < 10) return { error: 'La contraseña debe tener al menos 10 caracteres.' }
 
     const { data: existe } = await db.from('user').select('id').eq('email', email).limit(1)
     if (existe && existe.length > 0) return { error: 'Ya existe un usuario con ese email.' }
@@ -87,7 +87,7 @@ export async function resetAdminPassword(
     const password = String(formData.get('password') ?? '')
 
     if (!userId || !password) return { error: 'Completá todos los campos.' }
-    if (password.length < 6) return { error: 'La contraseña debe tener al menos 6 caracteres.' }
+    if (password.length < 10) return { error: 'La contraseña debe tener al menos 10 caracteres.' }
 
     const now = new Date().toISOString()
     const { data, error } = await db
