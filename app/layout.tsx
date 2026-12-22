@@ -19,6 +19,7 @@ export const dynamic = 'force-dynamic'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { SITE_URL } from '@/lib/site'
 import { getSiteSettings } from '@/lib/content'
+import { metaPixelInlineScript } from '@/lib/meta-pixel-script'
 
 // Fuentes autoalojadas (app/fonts, subset latin): el build no depende de Google Fonts. Ver FONTS.md.
 const manrope = localFont({ src: './fonts/manrope-latin-wght-normal.woff2', weight: '200 800', variable: '--font-manrope', display: 'swap' })
@@ -76,9 +77,13 @@ export default async function RootLayout({
   const navbarSettings = await getSiteSettings('navbar')
   const gaId = process.env.NEXT_PUBLIC_GA_ID
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID
+  // Código base del píxel en el HTML del servidor (no solo inyectado desde React): carga antes de hidratar y
+  // es lo que buscan las herramientas de Meta. Respeta el rechazo y no corre en el panel. Sin <noscript>.
+  const pixelScript = pixelId ? metaPixelInlineScript(pixelId) : ''
   return (
     <html lang="es" className={`${manrope.variable} ${inter.variable}`}>
       <head>
+        {pixelScript && <script id="meta-pixel-base" dangerouslySetInnerHTML={{ __html: pixelScript }} />}
         <JsonLd
           data={{
             '@context': 'https://schema.org',
@@ -103,7 +108,7 @@ export default async function RootLayout({
       </head>
       <body className="antialiased">
         {gaId && <GoogleAnalytics gaId={gaId} />}
-        {pixelId && <MetaPixel pixelId={pixelId} />}
+        {pixelId && <MetaPixel />}
         <OfflineBanner />
         <RegisterSW />
         <ScrollReveal />

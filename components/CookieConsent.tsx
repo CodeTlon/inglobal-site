@@ -19,17 +19,18 @@ const pixelActivo = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID)
 export const consentimientoActivo = gaActivo || pixelActivo
 
 function textoCookies() {
+  const meta = 'Usamos el píxel de Meta para medir nuestros anuncios en Facebook e Instagram: está activo salvo que lo rechaces.'
   const ga = 'cookies analíticas (Google Analytics) para entender cómo se usa el sitio y mejorarlo'
-  const meta = 'cookies publicitarias (píxel de Meta) para medir nuestros anuncios en Facebook e Instagram'
-  if (gaActivo && pixelActivo) return `Usamos ${ga}, y ${meta}.`
-  return `Usamos ${gaActivo ? ga : meta}.`
+  if (gaActivo && pixelActivo) return `${meta} Si aceptás, también usamos ${ga}.`
+  if (pixelActivo) return meta
+  return `Usamos ${ga}, solo si las aceptás.`
 }
 
 /**
  * Banner de consentimiento de cookies. Liviano, sin dependencias.
- * Guarda la elección (lib/consent.ts), actualiza GA4 (Consent Mode v2; el default 'denied' lo setea
- * GoogleAnalytics.tsx antes del config) y avisa a MetaPixel, que arranca sin recargar.
- * "Configurar cookies" del footer lo vuelve a abrir.
+ * Guarda la elección (lib/consent.ts) y actualiza GA4 (Consent Mode v2; el default 'denied' lo setea
+ * GoogleAnalytics.tsx antes del config). El píxel de Meta ya está activo salvo rechazo: aceptar no lo cambia,
+ * rechazar lo apaga. "Configurar cookies" del footer lo vuelve a abrir.
  */
 export default function CookieConsent() {
   const [visible, setVisible] = useState(false)
@@ -49,7 +50,6 @@ export default function CookieConsent() {
   }, [visible])
 
   function decidir(choice: ConsentChoice) {
-    const antes = readConsent()
     writeConsent(choice)
     window.gtag?.('consent', 'update', {
       analytics_storage: choice,
@@ -58,9 +58,9 @@ export default function CookieConsent() {
       ad_personalization: choice,
     })
     setVisible(false)
-    // El píxel de Meta no se puede descargar de la página: si se retira el consentimiento, se recarga
-    // y ya no se vuelve a cargar.
-    if (antes === 'granted' && choice === 'denied' && window.fbq) window.location.reload()
+    // El píxel de Meta no se puede descargar de la página y está activo salvo rechazo: al rechazar con el
+    // píxel cargado (haya aceptado antes o no) se recarga, y el script del <head> ya no lo vuelve a cargar.
+    if (choice === 'denied' && window.fbq) window.location.reload()
   }
 
   if (!visible) return null
@@ -77,7 +77,7 @@ export default function CookieConsent() {
     >
       <div className="mx-auto flex max-w-7xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="font-body text-sm text-white/80">
-          {textoCookies()} Podés aceptarlas o rechazarlas. Más info en nuestra{' '}
+          {textoCookies()} Más info en nuestra{' '}
           <Link href="/politica-de-privacidad" className="font-semibold text-igb-yellow underline underline-offset-4">
             política de privacidad
           </Link>

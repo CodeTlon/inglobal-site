@@ -14,6 +14,7 @@ import {
   Truck,
   type LucideIcon,
 } from 'lucide-react'
+import MetaEvento from '@/components/MetaEvento'
 
 export const metadata: Metadata = {
   title: 'Servicios',
@@ -62,6 +63,7 @@ export default async function ServiciosPage() {
 
   return (
     <main className="bg-white">
+      <MetaEvento evento="ViewContent" params={{ content_name: 'Servicios', content_category: 'servicios' }} />
       <JsonLd
         data={{
           '@context': 'https://schema.org',

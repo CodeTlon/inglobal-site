@@ -9,6 +9,7 @@ import { youtubeEmbedUrl, parseYoutubeId } from '@/lib/youtube'
 import { sanitizeHtml } from '@/lib/sanitize'
 import LazyYoutubeEmbed from '@/components/LazyYoutubeEmbed'
 import ShareButton from '@/components/ShareButton'
+import MetaEvento from '@/components/MetaEvento'
 
 interface Props {
   params: Promise<{ slug: string; trabajo: string }>
@@ -80,6 +81,7 @@ export default async function TrabajoDetailPage({ params }: Props) {
 
   return (
     <main className="bg-white">
+      <MetaEvento evento="ViewContent" params={{ content_name: trabajo.title, content_category: 'trabajos' }} />
       {/* Hero */}
       {heroImage ? (
         <section

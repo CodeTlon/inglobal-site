@@ -1,11 +1,15 @@
 'use server'
 import { clientIp } from '@/lib/client-ip'
 import { headers } from 'next/headers'
+import { after } from 'next/server'
 import { Resend } from 'resend'
 import { createRateLimiter } from '@/lib/rate-limit'
 import { db } from '@/lib/db'
 import { contactSchema } from '@/lib/validations/contact'
 import { motivoSpamDatos, motivoSpamForm } from '@/lib/spam'
+import { capiActiva, datosCliente, enviarEventoCapi } from '@/lib/meta-capi'
+import { EVENT_ID_RE, META_EVENT_ID_FIELD, META_OK_FIELD, rutaSinMedicion } from '@/lib/meta-eventos'
+import { SITE_URL } from '@/lib/site'
 import { contactEmailHtml, contactEmailSubject, contactEmailText } from '@/lib/email/contact-template'
 
 // Sin esto el form es spameable sin límite — agota la cuota de envío de Resend
@@ -23,8 +27,30 @@ const serviciosMap: Record<string, string> = {
   'otro': 'Otro',
 }
 
-export async function sendContact(prevState: unknown, formData: FormData) {
-  const ip = clientIp(await headers())
+export type ContactState = { success?: boolean; registrada?: boolean; error?: string } | null
+
+/**
+ * Lead a la API de conversiones, con el mismo event_id que el píxel del navegador. Solo si la persona no
+ * rechazó la medición (`meta_ok`). Sin datos del formulario: solo IP, navegador y cookies de Meta.
+ */
+function leadAMeta(h: Headers, formData: FormData) {
+  if (!capiActiva() || formData.get(META_OK_FIELD) !== '1') return
+  const eventId = formData.get(META_EVENT_ID_FIELD)
+  if (typeof eventId !== 'string' || !EVENT_ID_RE.test(eventId)) return
+  let url = `${SITE_URL}/contacto`
+  try {
+    const ref = new URL(h.get('referer') ?? '')
+    if (ref.host === new URL(SITE_URL).host && !rutaSinMedicion(ref.pathname)) url = ref.toString()
+  } catch {
+    /* sin referer válido: queda /contacto */
+  }
+  const cliente = datosCliente(h)
+  after(() => enviarEventoCapi({ evento: 'Lead', eventId, url, ...cliente }))
+}
+
+export async function sendContact(prevState: ContactState, formData: FormData): Promise<ContactState> {
+  const h = await headers()
+  const ip = clientIp(h)
   if (await isRateLimited(ip)) {
     return { error: 'Demasiadas consultas. Esperá un minuto e intentá de nuevo.' }
   }
@@ -109,5 +135,8 @@ export async function sendContact(prevState: unknown, formData: FormData) {
   if (!leadId && !emailed) {
     return { error: 'Hubo un error al enviar tu consulta. Intentá de nuevo o comunicate por WhatsApp.' }
   }
-  return { success: true }
+  // `registrada` solo en una consulta real (el spam responde { success: true } a secas): es lo que cuenta
+  // como Lead en el píxel y en la API de conversiones.
+  leadAMeta(h, formData)
+  return { success: true, registrada: true }
 }
