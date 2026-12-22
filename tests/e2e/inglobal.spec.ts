@@ -207,3 +207,11 @@ test('redirect /contacto.php → /contacto', async ({ page }) => {
   expect(page.url()).toContain('/contacto')
   expect(response?.status()).toBeLessThan(400)
 })
+
+test('sitemap: cada ficha listada existe (sin clientes sin página)', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text()
+  expect(xml).toContain('/servicios</loc>')
+  const fichas = [...xml.matchAll(/<loc>[^<]*?(\/(?:montajes|clientes)\/[^<]+)<\/loc>/g)].map((m) => m[1])
+  expect(fichas.length).toBeGreaterThan(0)
+  for (const ruta of fichas) expect((await request.get(ruta)).status(), ruta).toBe(200)
+})
