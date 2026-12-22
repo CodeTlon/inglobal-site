@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Política de Privacidad',
   alternates: { canonical: '/politica-de-privacidad' },
   description:
-    'Política de privacidad de Grúas Inglobal S.R.L.: qué datos recolectan el sitio web y la app Inglobal Agenda, qué cookies usa el sitio, para qué se usan y cómo pedir que se eliminen.',
+    'Política de privacidad de Grúas Inglobal S.R.L.: qué datos recolectan el sitio web y la app Inglobal Agenda, qué cookies y qué medición usa el sitio (píxel y API de conversiones de Meta, Google Analytics), para qué se usan y cómo pedir que se eliminen.',
   robots: { index: true, follow: true },
 }
 
@@ -82,10 +82,16 @@ export default function PoliticaDePrivacidadPage() {
                 <Item titulo="Formulario de contacto del sitio">
                   nombre, email y mensaje que un visitante decide enviarnos, usados solo para responder esa consulta.
                 </Item>
-                <Item titulo="Cookies de medición del sitio (solo si las aceptás)">
-                  al entrar al sitio te preguntamos si aceptás cookies. Si aceptás, usamos Google Analytics (cookies analíticas), que registra las páginas que visitás, el tipo de dispositivo y navegador y de dónde llegaste al sitio, y el píxel de Meta (cookies publicitarias), que envía a Meta Platforms las páginas que visitás, su dirección, tu IP, datos del navegador e identificadores propios de Meta, como la cookie <code>_fbp</code>. Con esos datos Meta puede asociar la visita a una cuenta de Facebook o Instagram. Si rechazás, no se carga ninguna de las dos. No se envían a Google ni a Meta los datos del formulario de contacto ni nada del panel interno.
+                <Item titulo="Píxel de Meta (activo salvo que lo rechaces)">
+                  el sitio usa el píxel de Meta para medir nuestros anuncios en Facebook e Instagram. Está activo desde que entrás, salvo que lo rechaces en el aviso de cookies o desde <strong className="text-igb-on-surface">Configurar cookies</strong>, al pie de cada página. Envía a Meta Platforms qué páginas visitás y su dirección, y estas acciones: ver la página de servicios o el detalle de un montaje o trabajo, recorrer los listados de montajes y clientes, tocar un enlace de WhatsApp o de teléfono (solo se indica cuál de los dos, no el número) y enviar una consulta por el formulario (solo que se envió). Además del navegador, las visitas a servicios y detalles, los toques en WhatsApp o teléfono y las consultas enviadas también se envían a Meta desde nuestro servidor (API de conversiones), con el mismo identificador para que no se cuenten dos veces. En los dos casos van tu IP, datos del navegador e identificadores propios de Meta, como las cookies <code>_fbp</code> y <code>_fbc</code>. Con esos datos Meta puede asociar la visita a una cuenta de Facebook o Instagram. Si lo rechazás, no se envía nada a Meta, ni desde el navegador ni desde el servidor.
+                </Item>
+                <Item titulo="Google Analytics (solo si lo aceptás)">
+                  si aceptás las cookies, usamos Google Analytics (cookies analíticas), que registra las páginas que visitás, el tipo de dispositivo y navegador y de dónde llegaste al sitio. Si no aceptás, no guarda cookies.
                 </Item>
               </ul>
+              <p className="text-igb-secondary leading-relaxed mt-4">
+                Lo que escribís en el formulario de contacto (nombre, email, teléfono, mensaje y demás campos) no se comparte con Meta ni con Google, ni siquiera cifrado, y tampoco nada del panel interno.
+              </p>
               <p className="text-igb-secondary leading-relaxed mt-4">
                 La app no recolecta ubicación del dispositivo, contactos, datos de salud ni información financiera, y no incluye publicidad ni herramientas de análisis o rastreo de terceros.
               </p>
@@ -97,14 +103,14 @@ export default function PoliticaDePrivacidadPage() {
                 Los datos de la app y del formulario de contacto se usan exclusivamente para operar la agenda interna de Grúas Inglobal S.R.L. (coordinar grúas, operarios y servicios y avisar sobre ellos) y para responder las consultas recibidas por el sitio web. Esos datos no se usan con fines publicitarios, no se venden y no se usan para rastrear a las personas entre apps o sitios de otras empresas.
               </p>
               <p className="text-igb-secondary leading-relaxed mt-4">
-                Las cookies del sitio, solo si las aceptás, se usan para dos fines: con Google Analytics, conocer cuántas personas visitan el sitio y qué páginas usan, para mejorarlo; con el píxel de Meta, medir los resultados de nuestros anuncios en Facebook e Instagram y mostrar anuncios de Grúas Inglobal a personas que visitaron el sitio. Esto implica que Meta puede relacionar tu visita con tu actividad en sus servicios.
+                La medición del sitio tiene dos fines: con el píxel de Meta (activo salvo que lo rechaces), medir los resultados de nuestros anuncios en Facebook e Instagram y mostrar anuncios de Grúas Inglobal a personas que visitaron el sitio; con Google Analytics (solo si lo aceptás), conocer cuántas personas visitan el sitio y qué páginas usan, para mejorarlo. Esto implica que Meta puede relacionar tu visita con tu actividad en sus servicios.
               </p>
             </div>
 
             <div>
               <Titulo>3. Con quién se comparten</Titulo>
               <p className="text-igb-secondary leading-relaxed">
-                No vendemos ni cedemos datos personales. Intervienen proveedores que prestan un servicio técnico y actúan como encargados de tratamiento y, solo si aceptás las cookies del sitio, Meta, que usa los datos del píxel también para sus propios fines, como se explica más abajo:
+                No vendemos ni cedemos datos personales. Intervienen proveedores que prestan un servicio técnico y actúan como encargados de tratamiento y, salvo que rechaces su píxel, Meta, que usa los datos del píxel también para sus propios fines, como se explica más abajo:
               </p>
               <ul className="mt-2 space-y-2 text-igb-secondary leading-relaxed">
                 <Item titulo="Servidores y almacenamiento">
@@ -121,7 +127,7 @@ export default function PoliticaDePrivacidadPage() {
                   <Externo href="https://policies.google.com/privacy">política de privacidad de Google</Externo>).
                 </Item>
                 <Item titulo="Publicidad">
-                  Meta Platforms (Facebook e Instagram), si aceptás las cookies. Recibe los datos del píxel descriptos en el punto 1 y los trata como responsable propio según su{' '}
+                  Meta Platforms (Facebook e Instagram), salvo que rechaces su píxel. Recibe los datos del píxel y de la API de conversiones descriptos en el punto 1 y los trata como responsable propio según su{' '}
                   <Externo href="https://www.facebook.com/privacy/policy/">política de privacidad</Externo>, entre otras cosas para medir y mostrar anuncios. Podés revisar qué anuncios ves desde la configuración de anuncios de tu cuenta de Facebook o Instagram.
                 </Item>
               </ul>
@@ -136,7 +142,7 @@ export default function PoliticaDePrivacidadPage() {
                 Los datos de cuenta se conservan mientras la persona forme parte del personal autorizado. Los datos de agenda se conservan mientras la herramienta esté en uso, porque forman el historial de servicios de la empresa. Los identificadores de notificaciones se borran al cerrar sesión o desactivar los avisos. Los mensajes del formulario de contacto se conservan solo el tiempo necesario para atender la consulta.
               </p>
               <p className="text-igb-secondary leading-relaxed mt-4">
-                Tu decisión sobre las cookies se guarda en tu navegador. Si las aceptaste, la cookie <code>_fbp</code> de Meta dura hasta 90 días y Google Analytics conserva las estadísticas hasta 14 meses. Podés cambiar tu decisión en cualquier momento desde <strong className="text-igb-on-surface">Configurar cookies</strong>, al pie de cada página: si las rechazás, el sitio deja de cargar Google Analytics y el píxel de Meta. Los datos que Meta ya recibió quedan sujetos a su propia política.
+                Tu decisión sobre las cookies se guarda en tu navegador. La cookie <code>_fbp</code> de Meta dura hasta 90 días y, si aceptaste Google Analytics, este conserva las estadísticas hasta 14 meses. Podés cambiar tu decisión en cualquier momento desde <strong className="text-igb-on-surface">Configurar cookies</strong>, al pie de cada página: si rechazás, el sitio deja de cargar el píxel de Meta y Google Analytics, y nuestro servidor deja de enviar eventos a Meta. Los datos que Meta ya recibió quedan sujetos a su propia política.
               </p>
             </div>
 

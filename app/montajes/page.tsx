@@ -4,6 +4,7 @@ import { getMontajes, getSiteSettings } from '@/lib/content'
 import MontajesGrid, { MONTAJES_POR_PAGINA } from './MontajesGrid'
 import { paginaPedida } from '@/lib/paginacion'
 import { canonicalPagina, paginaEfectiva } from '@/lib/seo'
+import MetaEvento from '@/components/MetaEvento'
 
 type SearchParams = Promise<{ pagina?: string }>
 
@@ -23,6 +24,7 @@ export default async function MontajesPage({ searchParams }: { searchParams: Sea
 
   return (
     <main className="bg-white">
+      <MetaEvento evento="ViewCategory" params={{ content_category: 'montajes' }} />
       {/* Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
         <div className="container-igb">
