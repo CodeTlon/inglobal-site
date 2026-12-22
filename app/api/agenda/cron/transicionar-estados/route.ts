@@ -1,9 +1,8 @@
 import { cronAutorizado } from '@/lib/cron-auth'
 import { db } from '@/lib/db'
-import { estadoTransicionado } from '@/lib/agenda-business'
 import { apiData, apiError } from '@/lib/api-auth'
 import { friendlyError } from '@/lib/friendly-error'
-import { toDateInput, addDays } from '@/lib/agenda-view'
+import { transicionarEstadosPendientes } from '@/lib/agenda-cron'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,33 +32,8 @@ export async function GET(request: Request) {
     if (!cronAutorizado(request)) {
       return apiError('No autorizado.', 401)
     }
-    // Ventana acotada — eventos más viejos que esto ya fueron transicionados
-    // la primera vez que alguien los leyó (o nunca importaron para ningún
-    // chequeo de disponibilidad, que solo mira fechas cercanas a hoy).
-    const desde = toDateInput(addDays(new Date(), -2))
-    const hasta = toDateInput(addDays(new Date(), 2))
-
-    const { data: eventos, error } = await db
-      .from('eventos_agenda')
-      .select('id, estado, fecha, fecha_hasta, hora_inicio, hora_fin')
-      .in('estado', ['reserva', 'programado', 'en_curso'])
-      .gte('fecha', desde)
-      .lte('fecha', hasta)
-
-    if (error) return apiError(friendlyError(error), 500)
-
-    const now = new Date()
-    let actualizados = 0
-    for (const ev of eventos ?? []) {
-      const nuevo = estadoTransicionado(ev, now)
-      if (!nuevo) continue
-      // Best-effort, igual criterio que aplicarTransicionEstado: si un
-      // update puntual falla no aborta el resto del batch.
-      const { error: updateError } = await db.from('eventos_agenda').update({ estado: nuevo }).eq('id', ev.id)
-      if (!updateError) actualizados++
-    }
-
-    return apiData({ revisados: eventos?.length ?? 0, actualizados })
+    // Ventana y criterio en lib/agenda-cron.ts (incluye servicios de varios días que arrancaron antes).
+    return apiData(await transicionarEstadosPendientes(db))
   } catch (e) {
     return apiError(friendlyError(e), 500)
   }
