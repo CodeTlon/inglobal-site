@@ -197,11 +197,11 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
       </div>
 
       <div>
-        <label htmlFor="ubicacion" className={labelClass}>
+        <label htmlFor="contacto-ubicacion" className={labelClass}>
           Ubicación
         </label>
         <input
-          id="ubicacion"
+          id="contacto-ubicacion"
           name="ubicacion"
           maxLength={CONTACT_MAX.ubicacion}
           type="text"

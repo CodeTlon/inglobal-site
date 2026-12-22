@@ -77,7 +77,7 @@ test('formulario: un error del servidor no borra lo escrito', async ({ page }) =
   await page.setExtraHTTPHeaders({ 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 250) + 1}` })
   await page.goto('/contacto')
   // "persona@localhost" pasa la validación del navegador pero no la del servidor (zod pide dominio con punto).
-  const valores = { '#name': 'Persona Prueba', '#empresa': 'Empresa Prueba', '#email': 'persona@localhost', '#phone': '3510001122', '#ubicacion': 'Córdoba', '#message': 'Mensaje de prueba E2E, no responder.' }
+  const valores = { '#name': 'Persona Prueba', '#empresa': 'Empresa Prueba', '#email': 'persona@localhost', '#phone': '3510001122', '#contacto-ubicacion': 'Córdoba', '#message': 'Mensaje de prueba E2E, no responder.' }
   for (const [sel, v] of Object.entries(valores)) await page.fill(sel, v)
   await page.waitForTimeout(3300) // timer anti-spam
   await page.getByRole('button', { name: 'Enviar Consulta' }).click()
@@ -249,4 +249,13 @@ test('cada página tiene un solo <main> (sin anidar)', async ({ page }) => {
     await page.goto(ruta)
     await expect(page.locator('main'), ruta).toHaveCount(1)
   }
+})
+
+test('contacto: sin ids repetidos (cada label apunta a su campo)', async ({ page }) => {
+  await page.goto('/contacto')
+  const repetidos = await page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id)
+    return ids.filter((id, i) => ids.indexOf(id) !== i)
+  })
+  expect(repetidos).toEqual([])
 })
