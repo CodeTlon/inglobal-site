@@ -60,7 +60,9 @@ const nextConfig = {
       "style-src 'self' 'unsafe-inline'",
       `img-src 'self' data: blob:${storageOrigin ? ' ' + storageOrigin : ''} https://images.unsplash.com https://i.ytimg.com https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com`,
       "font-src 'self' data:",
-      `connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://connect.facebook.net https://www.facebook.com`,
+      // www.google.com/g/collect: GA4 manda ahí parte de los hits (solo esa ruta). Los hosts on.aws / cloud.run de la
+      // "pasarela de conversiones" configurada en el píxel quedan bloqueados a propósito (ver DECISIONS.md, 2026-12-22).
+      `connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://www.googletagmanager.com https://www.google.com/g/collect https://connect.facebook.net https://www.facebook.com`,
       `media-src 'self'${storageOrigin ? ' ' + storageOrigin : ''}`,
       "frame-src 'self' https://www.google.com https://www.youtube.com https://www.youtube-nocookie.com",
       "object-src 'none'",

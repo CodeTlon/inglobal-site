@@ -8,6 +8,7 @@ import { getMontaje, getMontajes } from '@/lib/content'
 import { sanitizeHtml } from '@/lib/sanitize'
 import TLDRBox from '@/components/TLDRBox'
 import ShareButton from '@/components/ShareButton'
+import MetaEvento from '@/components/MetaEvento'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -76,6 +77,7 @@ export default async function MontajeDetailPage({ params }: Props) {
 
   return (
     <main className="bg-white">
+      <MetaEvento evento="ViewContent" params={{ content_name: montaje.title, content_category: 'montajes' }} />
       {/* Hero header con imagen de portada */}
       <section className="relative pt-40 pb-0 bg-zinc-900" data-navbar="dark">
         <div className="container-igb pb-12">

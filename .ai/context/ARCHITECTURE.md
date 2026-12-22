@@ -63,6 +63,7 @@ Pantalla de TV sin teclado — no puede loguearse con email/password. Pairing ti
 - `components/CookieConsent.tsx` — banner propio (sin librería), guarda la elección en `localStorage`, solo se muestra si `NEXT_PUBLIC_GA_ID` está seteado y no es el placeholder.
 - `app/sitemap.ts` (incluye rutas de `trabajos` anidadas por cliente) y `app/robots.ts` (bloquea `/dashboard/` y `/api/`).
 - `public/llms.txt` — descubribilidad para LLMs (AEO/GEO).
+- **Meta (2026-12-22)**: píxel activo salvo rechazo (`pixelPermitido()` en `lib/consent.ts`). Código base inline en el `<head>` (`lib/meta-pixel-script.ts`), PageView por ruta y Contact en `components/MetaPixel.tsx`, ViewContent/ViewCategory con `components/MetaEvento.tsx`, Lead en `ContactForm`. Todo pasa por `lib/meta-eventos.ts`. API de conversiones en `lib/meta-capi.ts` (Lead desde `sendContact`, Contact y ViewContent por `POST /api/meta/evento`), mismo `event_id` que el navegador. Nada en `/dashboard` ni `/agenda-tv`.
 - CSP endurecida en `next.config.mjs`, **solo en producción** (`NODE_ENV === 'production'`, para no romper HMR) — permite `googletagmanager.com`/`google-analytics.com` y el origen dinámico de `NEXT_PUBLIC_TRANSCODE_SERVICE_URL`.
 
 ## Deploy

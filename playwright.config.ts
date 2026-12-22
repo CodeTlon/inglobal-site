@@ -8,6 +8,13 @@ import { defineConfig, devices } from '@playwright/test'
 //   maquina no coincide con la revision que espera esta version de Playwright.
 const externalBase = process.env.E2E_BASE_URL
 
+// Pruebas de Meta (tests/e2e/meta-pixel.spec.ts, solo con NEXT_PUBLIC_META_PIXEL_ID): la API de conversiones
+// apunta a un Graph simulado que levanta ese spec en el puerto 3399, con un token falso. Nada sale a Meta.
+// El mail del formulario queda apagado (sin clave de Resend).
+const metaE2E: Record<string, string> = process.env.NEXT_PUBLIC_META_PIXEL_ID
+  ? { META_CAPI_TOKEN: 'e2e-token-falso', META_CAPI_GRAPH_URL: 'http://127.0.0.1:3399', META_CAPI_TEST_CODE: '', RESEND_API_KEY: '', COMPANY_EMAIL: 'e2e@example.invalid' }
+  : {}
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -29,6 +36,7 @@ export default defineConfig({
     ? undefined
     : {
         command: 'node scripts/start-standalone.mjs 3310',
+        env: { ...(process.env as Record<string, string>), ...metaE2E },
         url: 'http://localhost:3310',
         reuseExistingServer: !process.env.CI,
       },
