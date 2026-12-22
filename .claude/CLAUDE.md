@@ -18,6 +18,7 @@ Al cerrar una sesión de mantenimiento (`/cerrar`), actualizar `.ai/context/` (y
 ## Historial de Cambios
 | Fecha | Rama | Cambio |
 |-------|------|--------|
+| 2026-12-22 | feature/meta-medicion | v2.5.0 — píxel de Meta activo salvo rechazo e inline en el `<head>`, eventos ViewContent/ViewCategory/Contact/Lead (`lib/meta-eventos.ts`), API de conversiones (`lib/meta-capi.ts`, `/api/meta/evento`, env `META_CAPI_TOKEN`/`META_CAPI_TEST_CODE`). |
 | 2026-12-16 | feature/meta-pixel | v2.4.0 — píxel de Meta (`NEXT_PUBLIC_META_PIXEL_ID`, build arg) con consentimiento, "Configurar cookies" en el footer, CSP y política de privacidad con GA y Meta. E2E `meta-pixel.spec.ts`. |
 | 2026-12-07 | fix/contacto-antispam-2 | v2.3.6 — anti-spam: link en el nombre y texto repetido en todos los campos. 24 consultas basura borradas en prod (backup previo en `~/backups-manuales/inglobal/`). |
 | 2026-12-07 | fix/contacto-antispam | v2.3.5 — anti-spam del form de contacto (`lib/spam.ts`): honeypot, timer 3 s, texto al azar, gmail con puntos. Descarte silencioso. |
