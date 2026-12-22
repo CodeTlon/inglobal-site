@@ -4,6 +4,7 @@ import { sendContact } from '@/app/actions/contact'
 import { Send, Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import { FORM_MIN_MS, HONEYPOT_FIELD, TIMER_FIELD } from '@/lib/spam'
 import { pixelPermitido } from '@/lib/consent'
+import { CONTACT_MAX } from '@/lib/validations/contact'
 import { enviarEventoMeta, META_EVENT_ID_FIELD, META_OK_FIELD, nuevoEventId } from '@/lib/meta-eventos'
 
 // Fallback si por lo que sea no llegó la prop `services` (ej. el fallback de
@@ -121,6 +122,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
           <input
             id="name"
             name="name"
+            maxLength={CONTACT_MAX.name}
             type="text"
             placeholder="Tu nombre"
             required
@@ -136,6 +138,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
           <input
             id="empresa"
             name="empresa"
+            maxLength={CONTACT_MAX.empresa}
             type="text"
             placeholder="Tu empresa (opcional)"
             className={inputClass}
@@ -151,6 +154,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
           <input
             id="email"
             name="email"
+            maxLength={CONTACT_MAX.email}
             type="email"
             placeholder="tu@email.com"
             required
@@ -164,6 +168,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
           <input
             id="phone"
             name="phone"
+            maxLength={CONTACT_MAX.phone}
             type="tel"
             placeholder="Tu teléfono"
             className={inputClass}
@@ -198,6 +203,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
         <input
           id="ubicacion"
           name="ubicacion"
+          maxLength={CONTACT_MAX.ubicacion}
           type="text"
           placeholder="Dirección o zona (opcional)"
           className={inputClass}
@@ -211,6 +217,7 @@ export default function ContactForm({ defaultService, services }: ContactFormPro
         <textarea
           id="message"
           name="message"
+          maxLength={CONTACT_MAX.message}
           rows={5}
           placeholder="Contanos qué necesitás..."
           required
