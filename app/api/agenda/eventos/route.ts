@@ -23,7 +23,9 @@ export async function GET(request: Request) {
     if (!filtros.success) return apiError('Filtros inválidos: fechas YYYY-MM-DD e ids válidos.', 400)
     const { desde, hasta, gruaId, empresaId, operarioId } = filtros.data
 
-    const eventos = await getEventosAgenda({ desde, hasta, gruaId, empresaId, operarioId }, auth.db)
+    // throwOnError: si la base falla, error 500 y no una lista vacía (la app la mostraba como "sin servicios"
+    // y la guardaba en su caché). La app atrapa el error y ofrece reintentar.
+    const eventos = await getEventosAgenda({ desde, hasta, gruaId, empresaId, operarioId, throwOnError: true }, auth.db)
     return apiData(eventos)
   } catch (e) {
     return apiError(friendlyError(e), 500)
