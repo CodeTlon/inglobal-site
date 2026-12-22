@@ -54,7 +54,7 @@ export default async function QuienesSomosPage() {
     : defaultFeatures
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       {/* Page Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
         <div className="container-igb">
@@ -174,6 +174,6 @@ export default async function QuienesSomosPage() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

@@ -49,7 +49,7 @@ export default async function AgendaTvPage({
     <div className="fixed inset-0 z-100 bg-white overflow-hidden flex flex-col">
       <AgendaKioskHeader title="Agenda de Grúas" theme="light" />
       <AgendaTvRefresher />
-      <main className="flex-1 min-h-0 flex flex-col px-4 sm:px-10 py-8">
+      <div className="flex-1 min-h-0 flex flex-col px-4 sm:px-10 py-8">
         {/* Antes esto usaba <a> planas (full reload) en vez de next/link porque en
             Next 14 el Client Router Cache guardaba 30s un payload dinámico y podía
             mostrar un mes viejo cacheado. Desde Next 15 el default de
@@ -88,7 +88,7 @@ export default async function AgendaTvPage({
           <p className="shrink-0 pb-3 text-center text-xl font-medium text-zinc-500">No hay servicios cargados este mes.</p>
         )}
         <AgendaMonthView eventos={eventos} monthKey={monthKey} className="flex-1 min-h-0" />
-      </main>
+      </div>
     </div>
   )
 }

@@ -5,6 +5,7 @@
  * Siempre con fallback a datos estáticos si la base falla o no está configurada.
  */
 
+import { cache } from 'react'
 import { db } from '@/lib/db'
 import {
   FALLBACK_SITE_SETTINGS,
@@ -145,9 +146,13 @@ type SiteSettingsKey =
  * Devuelve el valor de una clave de site_settings, siempre como objeto
  * (un array crudo en DB, ej. seed viejo de `stats`, se normaliza a `{ items: [...] }`).
  * Fallback al valor hardcodeado si la base no responde.
+ * Con `cache()` de React: una sola consulta por clave y por pedido (el layout, el footer y la página piden
+ * varias veces las mismas, p. ej. `contacto_header`). No mutar el objeto devuelto: es compartido.
  */
+export const getSiteSettings = cache(leerSiteSettings)
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function getSiteSettings(key: SiteSettingsKey): Promise<any> {
+async function leerSiteSettings(key: SiteSettingsKey): Promise<any> {
   if (isPlaceholder()) return FALLBACK_SITE_SETTINGS[key] ?? {}
 
   try {
@@ -187,8 +192,9 @@ export async function getMontajes({ includeUnpublished = false } = {}): Promise<
     if (!includeUnpublished) query = query.eq('published', true)
     const { data, error } = await query.order('display_order', { ascending: true })
 
-    if (error || !data || data.length === 0) {
-      if (error) console.error('montajes fetch error:', error.message)
+    // El respaldo solo si falla la base: una lista vacía (todo despublicado) es una lista vacía.
+    if (error || !data) {
+      console.error('montajes fetch error:', error?.message)
       return FALLBACK_MONTAJES
     }
     return data as Montaje[]
@@ -205,13 +211,15 @@ export async function getMontaje(slug: string, { includeUnpublished = false } = 
   try {
     let query = db.from('montajes').select('*').eq('slug', slug)
     if (!includeUnpublished) query = query.eq('published', true)
-    const { data, error } = await query.single()
+    const { data, error } = await query.maybeSingle()
 
-    if (error || !data) {
-      if (error) console.error(`montaje[${slug}] fetch error:`, error.message)
+    // Sin fila = no existe o está despublicado: 404. El respaldo de constants.ts solo si falla la base
+    // (antes un montaje despublicado con ficha de respaldo seguía visible).
+    if (error) {
+      console.error(`montaje[${slug}] fetch error:`, error.message)
       return FALLBACK_MONTAJES.find((m) => m.slug === slug) ?? null
     }
-    return data as Montaje
+    return (data as Montaje | null) ?? null
   } catch (e) {
     console.error(`montaje[${slug}] unexpected error:`, e)
     return FALLBACK_MONTAJES.find((m) => m.slug === slug) ?? null
@@ -235,9 +243,10 @@ export async function getClientes({
     if (onlyFeatured) query = query.eq('featured', true)
     const { data, error } = await query.order('work_rank', { ascending: false })
 
-    if (error || !data || data.length === 0) {
-      if (error) console.error('clientes fetch error:', error.message)
-      return FALLBACK_CLIENTES
+    // El respaldo solo si falla la base: una lista vacía (todo despublicado) es una lista vacía.
+    if (error || !data) {
+      console.error('clientes fetch error:', error?.message)
+      return onlyFeatured ? FALLBACK_CLIENTES.filter((c) => c.featured) : FALLBACK_CLIENTES
     }
     return data as Cliente[]
   } catch (e) {
@@ -253,13 +262,14 @@ export async function getCliente(slug: string, { includeUnpublished = false } = 
   try {
     let query = db.from('clientes').select('*').eq('slug', slug)
     if (!includeUnpublished) query = query.eq('published', true)
-    const { data, error } = await query.single()
+    const { data, error } = await query.maybeSingle()
 
-    if (error || !data) {
-      if (error) console.error(`cliente[${slug}] fetch error:`, error.message)
+    // Sin fila = no existe o está despublicado: 404. El respaldo solo si falla la base.
+    if (error) {
+      console.error(`cliente[${slug}] fetch error:`, error.message)
       return FALLBACK_CLIENTES.find((c) => c.slug === slug) ?? null
     }
-    return data as Cliente
+    return (data as Cliente | null) ?? null
   } catch (e) {
     console.error(`cliente[${slug}] unexpected error:`, e)
     return FALLBACK_CLIENTES.find((c) => c.slug === slug) ?? null

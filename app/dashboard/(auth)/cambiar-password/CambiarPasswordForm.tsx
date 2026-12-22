@@ -31,7 +31,7 @@ export default function CambiarPasswordForm({ forced }: { forced: boolean }) {
       <p className="text-sm text-zinc-500 mb-6">
         {forced
           ? 'Tu contraseña es temporal — elegí una nueva para poder seguir usando el panel.'
-          : 'Vas a tener que volver a iniciar sesión con la contraseña nueva.'}
+          : 'Al cambiarla se cierran tus otras sesiones abiertas (otros navegadores y la app). Esta sigue abierta.'}
       </p>
 
       {state?.error && (
@@ -42,15 +42,30 @@ export default function CambiarPasswordForm({ forced }: { forced: boolean }) {
       )}
 
       <form action={action} className="space-y-4">
+        {!forced && (
+          <div>
+            <label htmlFor="currentPassword" className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
+              Contraseña actual
+            </label>
+            <PasswordInput
+              id="currentPassword"
+              name="currentPassword"
+              required
+              autoComplete="current-password"
+              placeholder="••••••••"
+              className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-igb-yellow/50 focus:border-igb-yellow-dark transition-colors"
+            />
+          </div>
+        )}
         <div>
           <label htmlFor="password" className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-1.5">
-            Contraseña nueva
+            Contraseña nueva <span className="normal-case font-normal">(mínimo 10 caracteres)</span>
           </label>
           <PasswordInput
             id="password"
             name="password"
             required
-            minLength={6}
+            minLength={10}
             placeholder="••••••••"
             className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-igb-yellow/50 focus:border-igb-yellow-dark transition-colors"
           />
@@ -64,7 +79,7 @@ export default function CambiarPasswordForm({ forced }: { forced: boolean }) {
             id="confirmPassword"
             name="confirmPassword"
             required
-            minLength={6}
+            minLength={10}
             placeholder="••••••••"
             className="w-full bg-zinc-50 border border-zinc-200 rounded-md px-3 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-hidden focus:ring-2 focus:ring-igb-yellow/50 focus:border-igb-yellow-dark transition-colors"
           />

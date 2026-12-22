@@ -56,7 +56,7 @@ export default async function AgendaCalendarioPage({
     // z-110: por encima del shell fijo del panel (z-[100]) — misma técnica que /agenda-tv usa para tapar Navbar/Footer del layout raíz.
     <div className="fixed inset-0 z-110 flex flex-col bg-white">
       <AgendaKioskHeader title="Calendario" backHref="/dashboard/agenda" theme="light" />
-      <main className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 py-3 md:overflow-hidden overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col px-4 sm:px-6 py-3 md:overflow-hidden overflow-y-auto">
         {/* Mobile: un día a la vez — una grilla de franjas horarias de la semana entera
             no entra legible en una pantalla angosta (era el reclamo real). */}
         <div className="md:hidden pb-4">
@@ -123,7 +123,7 @@ export default async function AgendaCalendarioPage({
             <WeekPanel weekStart={weekStart} />
           </Suspense>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

@@ -37,7 +37,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Sea
     'Empresas líderes de Argentina que nos eligen por nuestro compromiso y resultados. Su confianza es nuestro mayor aval.'
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <MetaEvento evento="ViewCategory" params={{ content_category: 'clientes' }} />
       {/* Page Header */}
       <section className="pt-40 pb-20 bg-zinc-50 border-b border-zinc-100">
@@ -123,6 +123,6 @@ export default async function ClientesPage({ searchParams }: { searchParams: Sea
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

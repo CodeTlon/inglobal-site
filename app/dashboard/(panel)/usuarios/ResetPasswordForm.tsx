@@ -44,8 +44,8 @@ export default function ResetPasswordForm({ userId }: { userId: string }) {
         <PasswordInput
           name="password"
           required
-          minLength={6}
-          placeholder="Nueva contraseña (mín. 6)"
+          minLength={10}
+          placeholder="Nueva contraseña (mín. 10)"
           className={`${fieldInput} py-1.5! text-xs! max-w-[220px]`}
         />
         <SubmitButton />

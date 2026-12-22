@@ -62,7 +62,7 @@ export default async function ServiciosPage() {
   const s = await getSiteSettings('servicios_header')
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <MetaEvento evento="ViewContent" params={{ content_name: 'Servicios', content_category: 'servicios' }} />
       <JsonLd
         data={{
@@ -294,6 +294,6 @@ export default async function ServiciosPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

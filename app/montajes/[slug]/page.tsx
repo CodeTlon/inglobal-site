@@ -76,7 +76,7 @@ export default async function MontajeDetailPage({ params }: Props) {
   } as React.CSSProperties
 
   return (
-    <main className="bg-white">
+    <div className="bg-white">
       <MetaEvento evento="ViewContent" params={{ content_name: montaje.title, content_category: 'montajes' }} />
       {/* Hero header con imagen de portada */}
       <section className="relative pt-40 pb-0 bg-zinc-900" data-navbar="dark">
@@ -231,6 +231,6 @@ export default async function MontajeDetailPage({ params }: Props) {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

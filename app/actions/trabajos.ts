@@ -7,7 +7,7 @@ import { getSessionUser, getServerDb } from '@/lib/session'
 import type { Db } from '@/lib/db'
 import { friendlyError } from '@/lib/friendly-error'
 import { trabajoSchema } from '@/lib/validations/trabajo'
-import { removeMediaUrls } from '@/lib/storage'
+import { borrarMediaReemplazada, removeMediaUrls } from '@/lib/storage'
 import { nextFreeOrder } from '@/lib/ordering'
 
 export type TrabajoState = { success?: boolean; error?: string } | undefined
@@ -125,7 +125,7 @@ export async function updateTrabajo(
 
     const { cliente_id, title, ...rest } = parsed.data
 
-    const { data: existing } = await db.from('trabajos').select('slug, title').eq('id', id).single()
+    const { data: existing } = await db.from('trabajos').select('*').eq('id', id).maybeSingle()
     let slug = existing?.slug
     if (existing && existing.title !== title) {
       const baseSlug = slugify(title, { lower: true, strict: true })
@@ -137,12 +137,11 @@ export async function updateTrabajo(
       excludeId: id,
     })
 
-    const { error } = await db
-      .from('trabajos')
-      .update({ cliente_id, title, slug, ...rest, updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const cambios = { cliente_id, title, slug, ...rest, updated_at: new Date().toISOString() }
+    const { error } = await db.from('trabajos').update(cambios).eq('id', id)
 
     if (error) return { error: friendlyError(error) }
+    await borrarMediaReemplazada(existing, cambios)
 
     clienteSlug = await revalidateTrabajos(db, cliente_id)
   } catch (e) {
