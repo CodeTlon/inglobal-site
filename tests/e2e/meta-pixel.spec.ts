@@ -202,6 +202,17 @@ test('sin tocar el banner: un PageView por página, ViewContent y ViewCategory u
   expect(spy.csp).toEqual([])
 })
 
+test('detalle de trabajo: ViewContent con su nombre, por navegador y servidor', async ({ page }) => {
+  const spy = await espiar(page)
+  // Trabajo publicado del seed local (db/seed-local.sql).
+  await page.goto('/clientes/zz-prueba-habika/zz-prueba-montaje-galpon')
+  await expect.poll(() => spy.de('ViewContent').length).toBe(1)
+  expect(spy.de('ViewContent')[0].cd).toEqual({ content_name: 'ZZ-PRUEBA Montaje de galpón', content_category: 'trabajos' })
+  const eid = spy.de('ViewContent')[0].eid!
+  await expect.poll(() => eventosGraph().filter((e) => e.event_id === eid).length).toBe(1)
+  expect(eventosGraph().find((e) => e.event_id === eid)!.custom_data).toEqual({ content_name: 'ZZ-PRUEBA Montaje de galpón', content_category: 'trabajos' })
+})
+
 test('Contact: WhatsApp y teléfono, mismo event_id en navegador y servidor', async ({ page }) => {
   const spy = await espiar(page)
   await page.goto('/contacto')

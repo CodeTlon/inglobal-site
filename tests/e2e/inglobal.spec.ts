@@ -215,3 +215,9 @@ test('sitemap: cada ficha listada existe (sin clientes sin página)', async ({ r
   expect(fichas.length).toBeGreaterThan(0)
   for (const ruta of fichas) expect((await request.get(ruta)).status(), ruta).toBe(200)
 })
+
+test('un montaje despublicado da 404 aunque tenga ficha de respaldo', async ({ request }) => {
+  // db/seed-local.sql: 'traslado-vagon-historico' está despublicado y también existe en lib/constants.ts.
+  expect((await request.get('/montajes/traslado-vagon-historico')).status()).toBe(404)
+  expect((await request.get('/montajes/zz-prueba-izaje-tanque')).status()).toBe(200)
+})
