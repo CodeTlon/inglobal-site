@@ -221,3 +221,25 @@ test('un montaje despublicado da 404 aunque tenga ficha de respaldo', async ({ r
   expect((await request.get('/montajes/traslado-vagon-historico')).status()).toBe(404)
   expect((await request.get('/montajes/zz-prueba-izaje-tanque')).status()).toBe(200)
 })
+
+test('service worker: solo atiende pedidos del propio sitio', async ({ page, context }) => {
+  // Imagen de otro dominio respondida acá (sin red); lo que importa es si pasó por el service worker.
+  await context.route('https://i.ytimg.com/**', (route) => route.fulfill({ status: 200, contentType: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACw=', 'base64') }))
+  await page.goto('/')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  const respuestas: { url: string; sw: boolean }[] = []
+  page.on('response', (r) => respuestas.push({ url: r.url(), sw: r.fromServiceWorker() }))
+  await page.evaluate(() => new Promise<void>((ok) => {
+    const img = new Image()
+    img.onload = img.onerror = () => ok()
+    img.src = 'https://i.ytimg.com/vi/prueba/hqdefault.jpg'
+  }))
+  await page.evaluate(() => fetch('/robots.txt').then((r) => r.text()))
+  await expect.poll(() => respuestas.filter((r) => r.url.endsWith('/robots.txt')).length).toBeGreaterThan(0)
+  expect(respuestas.find((r) => r.url.includes('i.ytimg.com'))?.sw).toBe(false)
+  expect(respuestas.find((r) => r.url.endsWith('/robots.txt'))?.sw).toBe(true)
+})
